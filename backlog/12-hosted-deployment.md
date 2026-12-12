@@ -59,6 +59,6 @@ certbot certificates  # or: openssl s_client -connect <domain>:443 -servername <
 
 ## References
 
-- [`DEPLOYMENTS.md`](../../DEPLOYMENTS.md) § "Web dashboard"
-- [`infra/kubernetes/07-ingress.yaml`](../../infra/kubernetes/07-ingress.yaml)
+- [`DEPLOYMENTS.md`](../DEPLOYMENTS.md) § "Web dashboard"
+- [`infra/kubernetes/07-ingress.yaml`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/infra/kubernetes/07-ingress.yaml)
 - [`docs/deployment.md`](../deployment.md)

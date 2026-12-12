@@ -1,0 +1,80 @@
+# StellarPay Documentation
+
+Architecture, API, contract, security and operations documentation for the
+StellarPay cross-chain lending protocol.
+
+- Repository: `StellarPay-Documentation`
+- License: Apache-2.0
+- Entry point for the whole project:
+  [DeFi-Lending-StellarPay](https://github.com/Zulu089017/DeFi-Lending-StellarPay)
+
+> **Status: testnet, pre-audit.** The Soroban contracts and the EVM bridge are
+> functional and covered by automated tests, but **no external security audit
+> has been performed**. There is no mainnet deployment. **Do not deposit real
+> assets.**
+
+## Repositories
+
+| Repository                                                                       | Responsibility                                                      |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [DeFi-Lending-StellarPay](https://github.com/Zulu089017/DeFi-Lending-StellarPay) | Organisation entry point: overview, links, integration, migration   |
+| [StellarPay-Contracts](https://github.com/ZuLu0890/StellarPay-Contracts)         | Soroban (Rust) + Solidity contracts, deploy scripts, deployment log |
+| [StellarPay-Backend](https://github.com/ZuLu0890/StellarPay-Backend)             | API, bridge middleware, relayer, indexer, database                  |
+| [StellarPay-SDK](https://github.com/ZuLu0890/StellarPay-SDK)                     | `@stellarpay/sdk` TypeScript client                                 |
+| [StellarPay-Frontend](https://github.com/ZuLu0890/StellarPay-Frontend)           | Next.js dashboard and wallet flows                                  |
+
+See [`repositories.md`](repositories.md) for what each one owns, what it
+consumes and how the four communicate.
+
+## Guides
+
+| Document                                           | Contents                                            |
+| -------------------------------------------------- | --------------------------------------------------- |
+| [`architecture.md`](architecture.md)               | Component-by-component design                       |
+| [`contracts.md`](contracts.md)                     | Contract-by-contract interface summary              |
+| [`invariants.md`](invariants.md)                   | The invariant catalogue an audit checks             |
+| [`api.md`](api.md)                                 | REST + WebSocket API reference                      |
+| [`sdk.md`](sdk.md)                                 | SDK reference                                       |
+| [`deployment.md`](deployment.md)                   | Deployment runbook                                  |
+| [`e2e-testnet-flow.md`](e2e-testnet-flow.md)       | Manual testnet walkthrough                          |
+| [`security.md`](security.md)                       | Threat model and open gaps                          |
+| [`risk.md`](risk.md)                               | Oracle bounds, bad debt, circuit breakers           |
+| [`rate-model.md`](rate-model.md)                   | Interest-rate curve                                 |
+| [`governance.md`](governance.md)                   | Governance design                                   |
+| [`monitoring.md`](monitoring.md)                   | Metrics and alerts                                  |
+| [`disaster-recovery.md`](disaster-recovery.md)     | Key compromise / recovery runbook                   |
+| [`audit-checklist.md`](audit-checklist.md)         | Pre-audit checklist                                 |
+| [`stellar-integration.md`](stellar-integration.md) | SEP support, wallets, `stellar.toml`                |
+| [`feature-evidence.md`](feature-evidence.md)       | Feature → implementation → test → status            |
+| [`verification-status.md`](verification-status.md) | What was executed in the last verification pass     |
+| [`DEPLOYMENTS.md`](DEPLOYMENTS.md)                 | Testnet addresses, WASM hashes, verification status |
+| [`SECURITY.md`](SECURITY.md)                       | Disclosure policy and audit plan                    |
+| [`polyrepo.md`](polyrepo.md)                       | How the polyrepo is split and versioned             |
+| [`backlog/`](backlog/README.md)                    | Contributor backlog                                 |
+| [`FAQ.md`](FAQ.md)                                 | Common questions                                    |
+| [`DEMO.md`](DEMO.md)                               | Demo walkthrough                                    |
+| [`ROADMAP.md`](ROADMAP.md)                         | Roadmap                                             |
+| [`CHANGELOG.md`](CHANGELOG.md)                     | Release history                                     |
+
+Note on paths: this repository holds documentation only. A path like
+`packages/sdk/...` or `contracts/...` refers to the repository named in
+[`repositories.md`](repositories.md), not to a directory here. Links that point
+at source files use the full GitHub URL.
+
+## Verify the docs
+
+```bash
+npm run check:links      # every relative link must resolve
+npm run format:check     # prettier
+```
+
+No external tooling is needed: the link checker is
+[`scripts/check-links.mjs`](scripts/check-links.mjs).
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## License
+
+Apache-2.0 — see [`LICENSE`](LICENSE).

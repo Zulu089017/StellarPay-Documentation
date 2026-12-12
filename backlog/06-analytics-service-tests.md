@@ -23,15 +23,15 @@ Aggregation bugs are silent: the numbers look plausible and nothing fails.
 - [ ] `services/analytics/package.json` has a real `test` script and the
       matching dev dependencies.
 - [ ] At least four tests covering the cases listed above.
-- [ ] `pnpm --filter @stellar-payment-gateway/analytics test` passes.
+- [ ] `npm test -w @stellarpay/analytics` passes.
 - [ ] `docs/feature-evidence.md` § 3 changes the analytics row from
       "source-verified only" to "verified".
 
 ## Verification
 
 ```bash
-pnpm --filter @stellar-payment-gateway/analytics exec tsc --noEmit
-pnpm --filter @stellar-payment-gateway/analytics test
+npm run typecheck -w @stellarpay/analytics
+npm test -w @stellarpay/analytics
 pnpm test
 ```
 
@@ -42,5 +42,5 @@ pnpm test
 
 ## References
 
-- [`services/analytics/src/tvl.ts`](../../services/analytics/src/tvl.ts)
-- [`services/indexer/tests/index.test.ts`](../../services/indexer/tests/index.test.ts)
+- [`services/analytics/src/tvl.ts`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/analytics/src/tvl.ts)
+- [`services/indexer/tests/index.test.ts`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/indexer/tests/index.test.ts)

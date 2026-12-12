@@ -104,7 +104,7 @@ V-1…V-5, W-3…W-6, B-1…B-7).
 
 Target **Q1 2027** — **Trail of Bits** (primary) / **Halborn** (backup),
 confirmed in budget under the SCF Wave 8 grant; **quote pending** (expected
-**2026-09-15**). Scope and full plan: [`SECURITY.md`](../SECURITY.md).
+**2026-09-15**). Scope and full plan: [`SECURITY.md`](SECURITY.md).
 
 ## Grant Fund Allocation
 
@@ -115,4 +115,4 @@ SCF Wave 8 ask: **$200,000 USD** — audit 70% ($140,000), pre-audit checklist 2
 
 Bounty scope, tiers, payouts (post-audit, within 60 days; amounts are
 placeholders) and the disclosure policy (90-day coordinated window, safe
-harbor): [`SECURITY.md`](../SECURITY.md).
+harbor): [`SECURITY.md`](SECURITY.md).

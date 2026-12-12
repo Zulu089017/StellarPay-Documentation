@@ -28,16 +28,16 @@ by CI.
       task must now execute real tests instead of the `echo` placeholder).
 - [ ] At least three tests: connect, receive a broadcast, and a closed-client
       case.
-- [ ] `pnpm --filter @stellar-payment-gateway/notification test` passes and the
-      count is reported in the PR description.
+- [ ] `npm test -w @stellarpay/notification` passes and the count is reported in
+      the PR description.
 - [ ] `docs/feature-evidence.md` § 3 changes the notification row from
       "source-verified only" to "verified".
 
 ## Verification
 
 ```bash
-pnpm --filter @stellar-payment-gateway/notification exec tsc --noEmit
-pnpm --filter @stellar-payment-gateway/notification test
+npm run typecheck -w @stellarpay/notification
+npm test -w @stellarpay/notification
 pnpm test
 ```
 
@@ -48,7 +48,7 @@ pnpm test
 
 ## References
 
-- [`services/notification/src/websocket.ts`](../../services/notification/src/websocket.ts)
-- [`services/payment/tests/`](../../services/payment/tests) — the pattern to
-  follow
+- [`services/notification/src/websocket.ts`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/notification/src/websocket.ts)
+- [`services/payment/tests/`](https://github.com/ZuLu0890/StellarPay-Backend/tree/main/payment/tests)
+  — the pattern to follow
 - [`docs/feature-evidence.md`](../feature-evidence.md) § 3

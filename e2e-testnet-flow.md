@@ -30,7 +30,7 @@ Sepolia (Bridge.sol)                     Stellar Testnet (Soroban)
 - The bridge middleware (`services/payment`) and relayer (`services/cron`)
   running against testnet, with attester keys configured via
   `ATTESTER_KEYS_FILE` / `ATTESTER_KEYS` (see `services/payment/.env.example`).
-- Contract addresses from [`DEPLOYMENTS.md`](../DEPLOYMENTS.md).
+- Contract addresses from [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
 
 ## Documented manual run
 

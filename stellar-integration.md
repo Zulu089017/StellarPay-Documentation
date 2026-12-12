@@ -89,5 +89,5 @@ events in near-real-time:
 
 Wrapped tokens (`wETH`, `wUSDC`, etc.) and deposit tokens (`lETH`, `lUSDC`,
 etc.) are issued on Stellar and described in the project's
-[`stellar.toml`](../stellar.toml) (SEP-0001). Each asset entry includes the
-issuer, asset code, name, description, and display decimals.
+[`stellar.toml`](stellar.toml) (SEP-0001). Each asset entry includes the issuer,
+asset code, name, description, and display decimals.

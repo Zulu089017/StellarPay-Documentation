@@ -14,8 +14,8 @@ and liquidation.
 
 **Is StellarPay audited?** Not yet. A formal audit is targeted for **Q1 2027**
 (Trail of Bits primary, Halborn backup); no engagement has been signed. Until
-then, the protocol is in testnet-only mode. See [SECURITY.md](../SECURITY.md)
-and [`docs/verification-status.md`](verification-status.md).
+then, the protocol is in testnet-only mode. See [SECURITY.md](SECURITY.md) and
+[`docs/verification-status.md`](verification-status.md).
 
 ## Using the Protocol
 
@@ -32,7 +32,7 @@ and [`docs/verification-status.md`](verification-status.md).
 
 - **Native**: XLM
 - **Wrapped**: wETH, wUSDC (deployed on testnet — see
-  [`DEPLOYMENTS.md`](../DEPLOYMENTS.md))
+  [`DEPLOYMENTS.md`](DEPLOYMENTS.md))
 - More assets can be added through governance proposals
 
 **What are the fees?**
@@ -85,5 +85,5 @@ emergency. View functions remain accessible.
 GitHub's private vulnerability reporting
 (<https://github.com/Zulu089017/DeFi-Lending-StellarPay/security/advisories/new>).
 `security@spg.xyz` is listed as a fallback, but `spg.xyz` is not a domain this
-project controls, so prefer the GitHub channel. See
-[SECURITY.md](../SECURITY.md) for the disclosure policy.
+project controls, so prefer the GitHub channel. See [SECURITY.md](SECURITY.md)
+for the disclosure policy.

@@ -4,7 +4,7 @@
 > Mostly Complete — contracts, tests, and docs are audit-ready. Audit target:
 > **Q1 2027**, **Trail of Bits** (primary) / **Halborn** (backup), quote pending
 > (expected 2026-09-15). See [`docs/security.md`](security.md) and
-> [`SECURITY.md`](../SECURITY.md) for the concrete security plan.
+> [`SECURITY.md`](SECURITY.md) for the concrete security plan.
 
 ## Pre-audit requirements
 
@@ -149,7 +149,7 @@
 | `services/cron/`    | ~200          | TypeScript     | Trail of Bits (primary) / Halborn (backup) |
 
 Audit plan, budget ($140k of the SCF Wave 8 ask), and bounty tiers:
-[`docs/security.md`](security.md) and [`SECURITY.md`](../SECURITY.md).
+[`docs/security.md`](security.md) and [`SECURITY.md`](SECURITY.md).
 
 ## Post-audit
 
@@ -157,4 +157,4 @@ Audit plan, budget ($140k of the SCF Wave 8 ask), and bounty tiers:
 - [ ] Retest regression suite against fixes
 - [ ] Publish audit report
 - [ ] Launch bug bounty program (target: within 60 days of the audit report;
-      scope + tiers in [`SECURITY.md`](../SECURITY.md))
+      scope + tiers in [`SECURITY.md`](SECURITY.md))

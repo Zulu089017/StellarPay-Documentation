@@ -1,5 +1,13 @@
 # Contributor Backlog (issue drafts)
 
+> **These drafts describe the pre-split tree.** They were written against the
+> monorepo (`pnpm --filter …`, one Turborepo). After the polyrepo split the same
+> work lives in a single repository: `StellarPay-Backend` for
+> API/bridge/indexer, `StellarPay-Frontend` for the dashboard, `StellarPay-SDK`
+> for the client, `StellarPay-Contracts` for contracts. Use each repository's
+> README for the current commands; the pnpm commands quoted below are
+> historical.
+>
 > **Purpose.** These are ready-to-publish GitHub issue drafts for the work that
 > is **verified to be missing** in this repository. Every item was derived from
 > the verification pass of 2026-10-20 — see
@@ -71,8 +79,8 @@ To publish all of them, the mapping is:
 | `12-hosted-deployment.md`            | Deploy the dashboard and the API to a domain the project controls         | `intermediate` `infra` `M`                        |
 
 The label set already exists in the repository (see
-[`.github/CONTRIBUTING.md`](../../.github/CONTRIBUTING.md) § "Issue labels"), so
-the commands above work as-is.
+[`.github/CONTRIBUTING.md`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/.github/CONTRIBUTING.md)
+§ "Issue labels"), so the commands above work as-is.
 
 ## Drips notes
 

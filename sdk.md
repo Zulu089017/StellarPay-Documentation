@@ -1,17 +1,17 @@
 # SDK Reference
 
-`@stellar-payment-gateway/sdk` is the official TypeScript client.
+`@stellarpay/sdk` is the official TypeScript client.
 
 ## Install
 
 ```bash
-pnpm add @stellar-payment-gateway/sdk @stellar/stellar-sdk ethers
+npm install @stellarpay/sdk @stellar/stellar-sdk ethers
 ```
 
 ## Initialize
 
 ```ts
-import { StellarPay } from "@stellar-payment-gateway/sdk";
+import { StellarPay } from "@stellarpay/sdk";
 
 const spg = new StellarPay({
   stellar: {

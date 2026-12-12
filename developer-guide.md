@@ -2,8 +2,9 @@
 
 > Day-to-day workflow for StellarPay. For the contribution process (labels, PR
 > expectations, review), see
-> [`.github/CONTRIBUTING.md`](../.github/CONTRIBUTING.md). For the status of
-> every check, see [`docs/verification-status.md`](verification-status.md).
+> [`.github/CONTRIBUTING.md`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/.github/CONTRIBUTING.md).
+> For the status of every check, see
+> [`docs/verification-status.md`](verification-status.md).
 
 ## Prerequisites
 
@@ -19,9 +20,9 @@
 
 ```
 apps/
-  web/          # Next.js dashboard — npm name: @stellar-payment-gateway/dashboard
-  api/          # Fastify REST + WebSocket API — @stellar-payment-gateway/api
-  dashboard/    # Standalone analytics app — @stellar-payment-gateway/dashboard-app
+  web/          # Next.js dashboard — npm name: @stellarpay/dashboard
+  api/          # Fastify REST + WebSocket API — @stellarpay/api
+  dashboard/    # Standalone analytics app — @stellarpay/dashboard-app
   docs/  explorer/  treasury/
 contracts/      # Soroban workspace (Rust) + EVM (Hardhat, npm project)
   lending/soroban  lending/controller  lending/evm
@@ -30,9 +31,9 @@ contracts/      # Soroban workspace (Rust) + EVM (Hardhat, npm project)
   integration-tests/   # cross-contract + property-based tests
 packages/       # sdk, ui, config, types, utils, eslint-config, tsconfig
 services/
-  payment/      # Bridge middleware — @stellar-payment-gateway/bridge
-  cron/         # Relayer — @stellar-payment-gateway/relayer
-  indexer/      # Event indexer — @stellar-payment-gateway/indexer
+  payment/      # Bridge middleware — @stellarpay/bridge
+  cron/         # Relayer — @stellarpay/relayer
+  indexer/      # Event indexer — @stellarpay/indexer
   notification/ # WebSocket notifications
   analytics/    # TVL analytics
 infra/          # docker, kubernetes, terraform
@@ -40,9 +41,9 @@ scripts/        # dev / build / deploy helpers
 docs/           # documentation
 ```
 
-> The npm scope is still `@stellar-payment-gateway/*` (inherited from the
-> original skeleton). Use the **npm name** when filtering pnpm commands
-> (`--filter @stellar-payment-gateway/dashboard` refers to `apps/web`).
+> The npm scope is still `@stellarpay/*` (inherited from the original skeleton).
+> Use the **npm name** when filtering pnpm commands
+> (`--filter @stellarpay/dashboard` refers to `apps/web`).
 
 ## Local development
 
@@ -50,7 +51,7 @@ docs/           # documentation
 
 ```bash
 corepack enable && corepack prepare pnpm@10.0.0 --activate
-pnpm install --frozen-lockfile
+npm ci
 ```
 
 ### 2. Start infrastructure
@@ -84,11 +85,11 @@ npm ci && npx hardhat compile                                        # EVM
 ### 5. Generate Prisma clients and push the schema
 
 ```bash
-pnpm --filter @stellar-payment-gateway/bridge  exec prisma generate
-pnpm --filter @stellar-payment-gateway/relayer exec prisma generate
-pnpm --filter @stellar-payment-gateway/indexer exec prisma generate
-pnpm --filter @stellar-payment-gateway/api     exec prisma generate
-pnpm --filter @stellar-payment-gateway/api     exec prisma db push
+npm run prisma:generate -w @stellarpay/bridge
+npm run prisma:generate -w @stellarpay/relayer
+npm run prisma:generate -w @stellarpay/indexer
+npm run prisma:generate -w @stellarpay/api
+npm run prisma:db:push -w @stellarpay/api
 ```
 
 ### 6. Run the services
@@ -97,18 +98,18 @@ pnpm --filter @stellar-payment-gateway/api     exec prisma db push
 pnpm dev            # everything at once (Turborepo)
 
 # or individually
-pnpm --filter @stellar-payment-gateway/bridge    dev   # services/payment :4100
-pnpm --filter @stellar-payment-gateway/indexer   dev   # services/indexer :4200
-pnpm --filter @stellar-payment-gateway/relayer   dev   # services/cron
-pnpm --filter @stellar-payment-gateway/api       dev   # apps/api         :4000
-pnpm --filter @stellar-payment-gateway/dashboard dev   # apps/web         :3000
+npm run dev -w @stellarpay/bridge   # services/payment :4100
+npm run dev -w @stellarpay/indexer   # services/indexer :4200
+npm run dev -w @stellarpay/relayer   # services/cron
+npm run dev -w @stellarpay/api   # apps/api         :4000
+npm run dev -w @stellarpay/dashboard   # apps/web         :3000
 ```
 
 ## Testing
 
 ```bash
 pnpm test                                          # whole workspace (turbo)
-pnpm --filter @stellar-payment-gateway/sdk test   # single package
+npm test -w @stellarpay/sdk   # single package
 
 # Soroban
 cd contracts && cargo test --workspace --locked
@@ -118,7 +119,7 @@ cd contracts && npm ci && npx hardhat test
 ```
 
 Test locations are listed in
-[`.github/CONTRIBUTING.md` → Where the tests live](../.github/CONTRIBUTING.md#2-run-one-test-the-60-second-sanity-check).
+[`.github/CONTRIBUTING.md` → Where the tests live](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/.github/CONTRIBUTING.md#2-run-one-test-the-60-second-sanity-check).
 
 ## Type checking and linting
 
@@ -129,7 +130,7 @@ pnpm format:check  # prettier --check over json/md/yml/yaml
 ```
 
 CI runs the same commands — see
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Building for production
 
@@ -164,11 +165,10 @@ perf(scope): description
 ## Adding a new package
 
 1. Create `packages/my-package/` with a `package.json` whose name is
-   `@stellar-payment-gateway/my-package`.
-2. Add a `tsconfig.json` extending
-   `@stellar-payment-gateway/tsconfig/base.json`.
+   `@stellarpay/my-package`.
+2. Add a `tsconfig.json` extending `@stellarpay/tsconfig/base.json`.
 3. Add the directory to `pnpm-workspace.yaml`.
-4. Run `pnpm install` and commit the updated `pnpm-lock.yaml`.
+4. Run `npm install` and commit the updated `package-lock.json`.
 
 ## Adding a new contract
 
@@ -194,5 +194,5 @@ perf(scope): description
 ## Deployment
 
 See [`docs/deployment.md`](deployment.md) for the deployment runbook and
-[`DEPLOYMENTS.md`](../DEPLOYMENTS.md) for the current addresses and their
+[`DEPLOYMENTS.md`](DEPLOYMENTS.md) for the current addresses and their
 verification status.

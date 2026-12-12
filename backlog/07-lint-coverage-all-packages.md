@@ -48,6 +48,6 @@ pnpm exec prettier --check "**/*.{json,md,yml,yaml}" "!**/node_modules/**" "!**/
 
 ## References
 
-- [`packages/eslint-config/`](../../packages/eslint-config)
-- [`turbo.json`](../../turbo.json)
-- [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
+- [`packages/eslint-config/`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/tree/main/packages/eslint-config)
+- [`turbo.json`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/turbo.json)
+- [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)

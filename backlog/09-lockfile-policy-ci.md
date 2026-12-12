@@ -8,10 +8,9 @@ history.
 
 The repository carries **four** npm lockfiles (`package-lock.json`,
 `packages/sdk/package-lock.json`, `apps/api/package-lock.json`,
-`contracts/package-lock.json`) in addition to `pnpm-lock.yaml`. The first three
-mirror the pnpm workspace, but nothing in CI installs them — CI uses
-`pnpm install --frozen-lockfile` for the workspace and `npm ci` only inside
-`contracts/`.
+`contracts/package-lock.json`) in addition to `package-lock.json`. The first
+three mirror the pnpm workspace, but nothing in CI installs them — CI uses
+`npm ci` for the workspace and `npm ci` only inside `contracts/`.
 
 Because nothing checks them, all three drifted out of sync with their manifests
 and `npm ci` failed in each of them (the exact npm errors are recorded in
@@ -28,12 +27,12 @@ Pick one of two policies and implement it:
   build.
 - **Option B — delete the mirrors.** Remove the three lockfiles and document
   that npm users must not run `npm install` at the root; keep only
-  `pnpm-lock.yaml` and `contracts/package-lock.json`.
+  `package-lock.json` and `contracts/package-lock.json`.
 
 Whichever option is chosen, document it in:
 
-- [`.github/CONTRIBUTING.md`](../../.github/CONTRIBUTING.md) § "Dependencies and
-  lockfiles"
+- [`.github/CONTRIBUTING.md`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/.github/CONTRIBUTING.md)
+  § "Dependencies and lockfiles"
 - [`docs/developer-guide.md`](../developer-guide.md)
 - [`docs/verification-status.md`](../verification-status.md) § "Lockfile policy"
 
@@ -54,7 +53,7 @@ npm ci --dry-run          # root
 (cd packages/sdk && npm ci --dry-run)
 (cd apps/api && npm ci --dry-run)
 (cd contracts && npm ci --dry-run)
-pnpm install --frozen-lockfile
+npm ci
 ```
 
 ## Out of scope
@@ -65,4 +64,4 @@ pnpm install --frozen-lockfile
 ## References
 
 - [`docs/verification-status.md`](../verification-status.md) § "Lockfile policy"
-- [`.github/CONTRIBUTING.md`](../../.github/CONTRIBUTING.md)
+- [`.github/CONTRIBUTING.md`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/.github/CONTRIBUTING.md)

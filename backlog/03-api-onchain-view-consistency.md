@@ -37,8 +37,8 @@ produce a dashboard that disagrees with the protocol
 ## Verification
 
 ```bash
-pnpm --filter @stellar-payment-gateway/api exec tsc --noEmit
-pnpm --filter @stellar-payment-gateway/api test
+npm run typecheck -w @stellarpay/api
+npm test -w @stellarpay/api
 ```
 
 ## Out of scope
@@ -48,6 +48,6 @@ pnpm --filter @stellar-payment-gateway/api test
 
 ## References
 
-- [`apps/api/src/routes/markets.ts`](../../apps/api/src/routes/markets.ts)
-- [`apps/api/src/routes/positions.ts`](../../apps/api/src/routes/positions.ts)
-- [`services/indexer/src/`](../../services/indexer/src)
+- [`apps/api/src/routes/markets.ts`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/src/routes/markets.ts)
+- [`apps/api/src/routes/positions.ts`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/src/routes/positions.ts)
+- [`services/indexer/src/`](https://github.com/ZuLu0890/StellarPay-Backend/tree/main/indexer/src)

@@ -38,10 +38,8 @@ test; the wrap/unwrap forms and the wallet-connect component are untested.
 
 ## Acceptance criteria
 
-- [ ] `pnpm --filter @stellar-payment-gateway/sdk test` runs at least 12 tests,
-      all passing.
-- [ ] `pnpm --filter @stellar-payment-gateway/dashboard test` runs at least 5
-      tests, all passing.
+- [ ] `npm test -w @stellarpay/sdk` runs at least 12 tests, all passing.
+- [ ] `npm test -w @stellarpay/dashboard` runs at least 5 tests, all passing.
 - [ ] The new tests fail if the corresponding production code is broken
       (demonstrated in the PR description).
 - [ ] `docs/feature-evidence.md` § 4 and § 5 record the new counts.
@@ -50,10 +48,10 @@ test; the wrap/unwrap forms and the wallet-connect component are untested.
 ## Verification
 
 ```bash
-pnpm --filter @stellar-payment-gateway/sdk exec tsc --noEmit
-pnpm --filter @stellar-payment-gateway/sdk test
-pnpm --filter @stellar-payment-gateway/dashboard exec tsc --noEmit
-pnpm --filter @stellar-payment-gateway/dashboard test
+npm run typecheck -w @stellarpay/sdk
+npm test -w @stellarpay/sdk
+npm run typecheck -w @stellarpay/dashboard
+npm test -w @stellarpay/dashboard
 ```
 
 ## Out of scope
@@ -64,5 +62,5 @@ pnpm --filter @stellar-payment-gateway/dashboard test
 
 ## References
 
-- [`packages/sdk/src/client.ts`](../../packages/sdk/src/client.ts)
-- [`apps/web/components/wallet/wallet-connect.tsx`](../../apps/web/components/wallet/wallet-connect.tsx)
+- [`packages/sdk/src/client.ts`](https://github.com/ZuLu0890/StellarPay-SDK/blob/main/src/client.ts)
+- [`apps/web/components/wallet/wallet-connect.tsx`](https://github.com/ZuLu0890/StellarPay-Frontend/blob/main/components/wallet/wallet-connect.tsx)

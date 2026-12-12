@@ -6,7 +6,7 @@ protocol knowledge.
 
 ## Problem
 
-[`DEPLOYMENTS.md`](../../DEPLOYMENTS.md) publishes seven contract IDs for the
+[`DEPLOYMENTS.md`](../DEPLOYMENTS.md) publishes seven contract IDs for the
 2026-08-09 testnet deployment. The verification pass of 2026-10-20 confirmed
 that the admin account `GA6ZXO…PJEZY` really did create seven contracts on that
 date, but it could **not** confirm that the seven IDs in the table are those
@@ -61,6 +61,6 @@ stellar contract info CBNG3R6J2S4ZP7OEKIOS2JRVOJWG6YA56UR6N4Z4ZWIOH6LEX6R4NI2X -
 
 ## References
 
-- [`DEPLOYMENTS.md`](../../DEPLOYMENTS.md)
+- [`DEPLOYMENTS.md`](../DEPLOYMENTS.md)
 - [`docs/verification-status.md`](../verification-status.md)
-- [`contracts/scripts/deploy-testnet.mjs`](../../contracts/scripts/deploy-testnet.mjs)
+- [`contracts/scripts/deploy-testnet.mjs`](https://github.com/ZuLu0890/StellarPay-Contracts/blob/main/scripts/deploy-testnet.mjs)

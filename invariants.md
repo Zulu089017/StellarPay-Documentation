@@ -76,7 +76,7 @@
 > (V-1, V-2, V-3, V-5), 4 wrapped asset (W-3…W-6). L-7 and L-8 were added
 > (2026-08) along with the `LastAccrual` initialization fix they exposed.
 > Migration history:
-> [`contracts/BUILD_ENV_NOTES.md`](../contracts/BUILD_ENV_NOTES.md).
+> [`contracts/BUILD_ENV_NOTES.md`](https://github.com/ZuLu0890/StellarPay-Contracts/blob/main/BUILD_ENV_NOTES.md).
 >
 > **Counts as of 2026-10-20.** The workspace contains **113 `#[test]`
 > functions**, of which **42 are named `invariant_*`** (18 lending pool, 6
@@ -233,4 +233,4 @@ insolvent position liquidates). The rewrite has **not** been re-run under
 > pipeline (unwrap → `Bridge.release`) still has not been exercised against a
 > live `Bridge` — this is Issue #71; it is implemented and unit-tested but not
 > wired end to end. Migration history:
-> [`contracts/BUILD_ENV_NOTES.md`](../contracts/BUILD_ENV_NOTES.md).
+> [`contracts/BUILD_ENV_NOTES.md`](https://github.com/ZuLu0890/StellarPay-Contracts/blob/main/BUILD_ENV_NOTES.md).

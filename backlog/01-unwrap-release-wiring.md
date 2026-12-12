@@ -52,8 +52,8 @@ Relevant code today:
 ## Verification
 
 ```bash
-pnpm --filter @stellar-payment-gateway/bridge exec tsc --noEmit
-pnpm --filter @stellar-payment-gateway/bridge test
+npm run typecheck -w @stellarpay/bridge
+npm test -w @stellarpay/bridge
 (cd contracts && npm ci && npx hardhat compile && npx hardhat test)
 ```
 

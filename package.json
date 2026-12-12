@@ -1,0 +1,20 @@
+{
+  "name": "@stellarpay/documentation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StellarPay documentation, deployment records and guides",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZuLu0890/StellarPay-Documentation.git"
+  },
+  "scripts": {
+    "check:links": "node scripts/check-links.mjs",
+    "format": "prettier --write \"**/*.{json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{json,md,yml,yaml}\"",
+    "test": "npm run check:links"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3"
+  }
+}
