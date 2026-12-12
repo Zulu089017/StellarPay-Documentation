@@ -33,38 +33,21 @@ Evidence (transaction hashes, state readings) is in
 | **MISSING-USER-ENTRYPOINTS**   | **Medium**   | The controller exposes `supply_collateral` and `borrow` but no `repay`, `withdraw`, or `liquidate` entry point. Users must call `lending_pool` / `liquidation` directly, which bypasses the controller's oracle-based LTV checks for those paths.                                                                     |
 | **BORROW-REQUIRES-COLLATERAL** | **Low**      | `lending_controller.borrow` requires `collateral_amount > 0` and re-deposits every call, so a borrower cannot draw additional debt against an existing position without posting more collateral.                                                                                                                      |
 
-### Remediation status (2026-11-05)
+### Remediation status (verified 2026-12-12)
 
-Source-level fixes landed for three of the six findings. **They have not yet
-been re-verified with `cargo`/Soroban in the current environment** (no
-`cargo`/`rustc`/`rustup` on PATH), so the status below is "fixed in source,
-pending toolchain verification" — not "verified fixed".
+Source-level fixes landed for the findings below and were re-verified with the
+Rust toolchain on 2026-12-12: `cargo test --workspace --locked` runs 132 tests
+(0 failures), and `cargo fmt --check` / `clippy -D warnings` are clean. The
+**deployed 2026-11-04 WASM predates these fixes** (source/deployment parity is
+0/6), so the deployed contracts remain vulnerable until they are redeployed.
 
-| ID                            | Status                                   | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ----------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LIQ-RAW-UNITS / LIQ-NO-ORACLE | **Fixed in source, unverified by cargo** | `liquidation.liquidate` now values collateral and debt via `oracle.value_of`, gates on `debt_value > coll_value * min(pool.ltv_bps, 7500) / 10_000`, and converts the repay value (+ bonus, − fee) back into collateral units with `oracle.get_price`. Regression tests R-1…R-7 cover solvent, insolvent, LTV boundary, missing price, repeated partial liquidation and bonus inclusion.                                                                          |
-| ADMIN-NOT-MULTISIG            | **Fixed in source, unverified by cargo** | `require_admin_multisig(approvals)` now enforces a real threshold: `approvals.len() >= threshold`, membership, no duplicates, and `require_auth()` on every listed approver. `add_admin`, `remove_admin`, `set_threshold`, `propose_bridge`, `execute_bridge` and `set_bridge` all take `approvals`. Raising the mint cap requires quorum; tightening it stays single-admin so an emergency brake cannot be blocked. `set_paused` remains single-admin by design. |
-| MISSING-USER-ENTRYPOINTS      | **Fixed in source, unverified by cargo** | Controller gained `repay(user, asset, amount)` (returns the amount actually applied) and `withdraw_collateral(user, asset, amount)`, which aggregates debt across every asset from the new `lending_pool.assets()` view and rejects withdrawals that breach LTV.                                                                                                                                                                                                  |
-| NO-ASSET-CUSTODY              | **Open**                                 | No token moves yet. This is a cross-cutting migration across pool, vault, treasury and every test fixture; see the migration plan below.                                                                                                                                                                                                                                                                                                                          |
-| BORROW-REQUIRES-COLLATERAL    | **Open**                                 | `borrow` still requires `collateral_amount > 0`.                                                                                                                                                                                                                                                                                                                                                                                                                  |
-
-#### NO-ASSET-CUSTODY migration plan (not implemented)
-
-1. Add `token: Address` to `lending_pool::AssetConfig` and
-   `DataKey::Token(asset)` to the collateral vault, set by admin at
-   asset-configuration time.
-2. Pool: `supply`/`withdraw` transfer between user and pool; `borrow` pays out
-   from pool balance; `repay` pulls from the payer; `supply_collateral` moves
-   tokens to the vault.
-3. Vault: `deposit`/`withdraw`/`seize` perform real SAC `transfer` calls
-   (`from.require_auth()` is satisfied by the user's top-level authorization
-   propagating through the controller).
-4. Add a `solvent(asset)` view comparing `token.balance(pool)` with
-   `total_deposit - total_borrow` and a CI/runtime reconciliation check.
-5. Update every test fixture to deploy a Stellar Asset Contract
-   (`env.register_stellar_asset_contract_v2`), mint to users, and assert real
-   balance deltas — this is why the change must land in an environment with a
-   working Rust toolchain.
+| ID                            | Status                                   | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LIQ-RAW-UNITS / LIQ-NO-ORACLE | **Fixed in source, 132 Rust tests pass** | `liquidation.liquidate` values collateral and debt via `oracle.value_of`, gates on `debt_value > coll_value * liq_threshold_bps / 10_000` (vault threshold, not the borrow LTV), and converts the repay value (+ bonus, − fee) back into collateral units via the oracle price. Config validation rejects `bonus`/`fee` > 100% and `close_factor` outside 1…10 000 bps. Regression tests R-1…R-9 cover solvent, insolvent, threshold boundary, vault-vs-pool threshold, missing price, partial liquidation and bonus inclusion. |
+| ADMIN-NOT-MULTISIG            | **Fixed in source, 132 Rust tests pass** | `require_admin_multisig(approvals)` now enforces a real threshold: `approvals.len() >= threshold`, membership, no duplicates, and `require_auth()` on every listed approver. `add_admin`, `remove_admin`, `set_threshold`, `propose_bridge`, `execute_bridge` and `set_bridge` all take `approvals`. Raising the mint cap requires quorum; tightening it stays single-admin so an emergency brake cannot be blocked. `set_paused` remains single-admin by design.                                                               |
+| MISSING-USER-ENTRYPOINTS      | **Fixed in source, 132 Rust tests pass** | Controller gained `repay(user, asset, amount)` (returns the amount actually applied) and `withdraw_collateral(user, asset, amount)`, which aggregates debt across every asset from the new `lending_pool.assets()` view and rejects withdrawals that breach LTV.                                                                                                                                                                                                                                                                |
+| NO-ASSET-CUSTODY              | **Fixed in source, 132 Rust tests pass** | `lending_pool` transfers SAC tokens on supply/withdraw/borrow/repay via `token::Client`, and `collateral_vault` transfers on deposit/withdraw/seize; the liquidation contract seizes through the vault. Test fixtures register Stellar Asset Contracts and assert real balance deltas. Not deployed.                                                                                                                                                                                                                            |
+| BORROW-REQUIRES-COLLATERAL    | **Open**                                 | `borrow` still requires `collateral_amount > 0`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ### What the live run did **not** cover
 
@@ -74,14 +57,16 @@ pending toolchain verification" — not "verified fixed".
 - `wrap` with a valid 2-of-3 attestation: the off-chain signer was not run
   against the new keys in this pass. The rejection path (no attestations → no
   mint) was verified live.
-- Asset-custody behaviour, for the reason given by NO-ASSET-CUSTODY.
+- Asset-custody behaviour on the deployed contracts: the deployed WASM predates
+  the SAC-transfer implementation, so live custody cannot be exercised until the
+  contracts are redeployed.
 
 ## Status of known gaps
 
-Contract TODOs are **not** all closed — the live run above contradicts several
-documented invariants (Q-1 in particular). The Rust suite covers the rest — see
-[`docs/invariants.md`](invariants.md) (L-1…L-16, Q-1…Q-9, C-1…C-8, O-1…O-5,
-V-1…V-5, W-3…W-6, B-1…B-7).
+Contract TODOs are **not** all closed, and the deployed contracts still contain
+the 2026-11-04 defects (Q-1 in particular). The current source fixes them and
+the Rust suite covers the rest — see [`docs/invariants.md`](invariants.md)
+(L-1…L-16, Q-1…Q-9, C-1…C-8, O-1…O-5, V-1…V-5, W-3…W-6, B-1…B-7).
 
 **Remaining:**
 
@@ -91,25 +76,25 @@ V-1…V-5, W-3…W-6, B-1…B-7).
 - [ ] Live reconciliation job feeding X-1…X-4 from chain + database
 - [ ] Release pipeline exercised against a deployed EVM `Bridge` (none exists
       yet)
-- [ ] Fix LIQ-RAW-UNITS / LIQ-NO-ORACLE (oracle-priced liquidation) and add
-      regression tests
-- [ ] Decide whether the protocol is meant to custody SAC tokens; if so,
-      implement transfers
-- [ ] Enforce the admin threshold, or document it as single-admin
+- [x] Fix LIQ-RAW-UNITS / LIQ-NO-ORACLE (oracle-priced liquidation) and add
+      regression tests (source; not deployed)
+- [x] Custody SAC tokens (pool/vault transfers); not deployed
+- [x] Enforce the admin threshold (source; not deployed)
 - [x] Live on-testnet lifecycle run (2026-11-04, funded via Friendbot)
 - [ ] Load test (1,000 users); chaos tests
 - [ ] `cargo audit` / `npm audit` clean (dev/test findings only)
 
 ## Audit
 
-Target **Q1 2027** — **Trail of Bits** (primary) / **Halborn** (backup),
-confirmed in budget under the SCF Wave 8 grant; **quote pending** (expected
-**2026-09-15**). Scope and full plan: [`SECURITY.md`](SECURITY.md).
+Target **Q1 2027**, subject to SCF Wave 8 funding. **No audit firm has been
+engaged and no quote has been received.** Scope and full plan:
+[`SECURITY.md`](SECURITY.md).
 
 ## Grant Fund Allocation
 
-SCF Wave 8 ask: **$200,000 USD** — audit 70% ($140,000), pre-audit checklist 20%
-($40,000), ops/infra 10% ($20,000).
+The SCF Wave 8 ask is not finalized. The intended split is majority audit, with
+pre-audit review and operations/infra as smaller lines; no dollar amounts are
+committed here.
 
 ## Bug bounty & disclosure
 

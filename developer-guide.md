@@ -1,150 +1,158 @@
 # Developer Guide
 
-> Day-to-day workflow for StellarPay. For the contribution process (labels, PR
-> expectations, review), see
-> [`.github/CONTRIBUTING.md`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/.github/CONTRIBUTING.md).
+> Day-to-day workflow for the StellarPay polyrepo. For the contribution process
+> see
+> [`CONTRIBUTING.md`](https://github.com/Zulu089017/StellarPay-Documentation/blob/main/CONTRIBUTING.md).
 > For the status of every check, see
-> [`docs/verification-status.md`](verification-status.md).
+> [`verification-status.md`](verification-status.md).
 
 ## Prerequisites
 
-| Tool    | Version                  | Notes                                     |
-| ------- | ------------------------ | ----------------------------------------- |
-| Node.js | ≥ 22.5                   | CI pins 22                                |
-| pnpm    | 10.0.0                   | `corepack prepare pnpm@10.0.0 --activate` |
-| Rust    | 1.91.0 + `wasm32v1-none` | Soroban SDK 27 MSRV                       |
-| Docker  | ≥ 24                     | optional (Postgres / Redis)               |
-| npm     | bundled with Node        | used **only** in `contracts/`             |
+| Tool    | Version                  | Notes                                       |
+| ------- | ------------------------ | ------------------------------------------- |
+| Node.js | ≥ 22.5                   | CI pins 22; this workspace was tested on 24 |
+| npm     | bundled with Node        | the only package manager in every repo      |
+| Rust    | 1.91.0 + `wasm32v1-none` | soroban-sdk 29.0.1                          |
+| Docker  | ≥ 24                     | optional (Postgres / Redis / local stack)   |
 
-## Repository structure
+`pnpm`, Turborepo and the shared `packages/*` are **not** used by the polyrepo.
+Each repository has its own `package-lock.json` and scripts.
 
-```
-apps/
-  web/          # Next.js dashboard — npm name: @stellarpay/dashboard
-  api/          # Fastify REST + WebSocket API — @stellarpay/api
-  dashboard/    # Standalone analytics app — @stellarpay/dashboard-app
-  docs/  explorer/  treasury/
-contracts/      # Soroban workspace (Rust) + EVM (Hardhat, npm project)
-  lending/soroban  lending/controller  lending/evm
-  collateral/soroban  oracle/soroban  liquidation/soroban
-  treasury/soroban  governance/soroban  rewards/soroban
-  integration-tests/   # cross-contract + property-based tests
-packages/       # sdk, ui, config, types, utils, eslint-config, tsconfig
-services/
-  payment/      # Bridge middleware — @stellarpay/bridge
-  cron/         # Relayer — @stellarpay/relayer
-  indexer/      # Event indexer — @stellarpay/indexer
-  notification/ # WebSocket notifications
-  analytics/    # TVL analytics
-infra/          # docker, kubernetes, terraform
-scripts/        # dev / build / deploy helpers
-docs/           # documentation
-```
+## Repository layout
 
-> The npm scope is still `@stellarpay/*` (inherited from the original skeleton).
-> Use the **npm name** when filtering pnpm commands
-> (`--filter @stellarpay/dashboard` refers to `apps/web`).
+| Repository                  | Key paths                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `StellarPay-Frontend`       | `app/`, `components/`, `lib/`, `public/`, `tests/`, `vendor/`                                          |
+| `StellarPay-Backend`        | `apps/api`, `services/{payment,cron,indexer,notification,analytics}`                                   |
+| `StellarPay-Contracts`      | `lending/`, `collateral/`, `oracle/`, `liquidation/`, `integration-tests/`, `scripts/`, `deployments/` |
+| `StellarPay-SDK`            | `src/`, `tests/`, `dist/`                                                                              |
+| `StellarPay-Documentation`  | this repository                                                                                        |
+| `StellarPay-Infrastructure` | `docker/`, `kubernetes/`, `monitoring/`, `terraform/`, `scripts/`                                      |
+
+See [`repositories.md`](repositories.md) for ownership and interfaces.
 
 ## Local development
 
-### 1. Install dependencies
+### 1. Start infrastructure
+
+From `StellarPay-Infrastructure`:
 
 ```bash
-corepack enable && corepack prepare pnpm@10.0.0 --activate
+cp .env.example .env
+npm run dev:up        # Postgres 16 on :5432, Redis 7 on :6379
+```
+
+### 2. Frontend
+
+```bash
+cd StellarPay-Frontend
 npm ci
+cp .env.example .env.local        # NEXT_PUBLIC_API_URL, NEXT_PUBLIC_STELLAR_RPC, contract IDs
+npm run dev                        # http://localhost:3000
 ```
 
-### 2. Start infrastructure
+The SDK is consumed from the vendored tarball in `vendor/`. Refresh it after an
+SDK change:
 
 ```bash
-docker compose -f infra/docker/docker-compose.dev.yml up -d
-# Postgres 16 on :5432, Redis 7 on :6379
+npm run vendor:sdk                 # packs ../StellarPay-SDK into vendor/
+npm install
 ```
 
-### 3. Configure the environment
+### 3. Backend
 
 ```bash
-cp apps/api/.env.example          apps/api/.env
-cp apps/web/.env.example          apps/web/.env
-cp services/payment/.env.example  services/payment/.env
-cp services/indexer/.env.example  services/indexer/.env
-cp services/cron/.env.example     services/cron/.env
+cd StellarPay-Backend
+npm ci
+cp apps/api/.env.example apps/api/.env
+cp services/payment/.env.example services/payment/.env
+cp services/indexer/.env.example services/indexer/.env
+cp services/cron/.env.example services/cron/.env
+npm run prisma:generate
+npm run dev:api                    # :4000
+npm run dev:bridge                 # :4100
+npm run dev:indexer                # :4200
+npm run dev:relayer
 ```
 
-Contract ids come from `packages/sdk/src/manifest.json`; the `.env.example`
-files carry the values from the last deployment.
+Contract IDs come from `StellarPay-SDK/src/manifest.json` (the copy of
+`StellarPay-Contracts/deployments/manifest.json`); the `.env.example` files
+carry the values from the last deployment. Stellar RPC endpoints are Soroban
+RPC, not Horizon — see [`stellar-integration.md`](stellar-integration.md).
 
-### 4. Build the contracts
+### 4. Contracts
 
 ```bash
-cd contracts
-cargo build --workspace --locked --target wasm32v1-none --release   # Soroban WASM
-npm ci && npx hardhat compile                                        # EVM
+cd StellarPay-Contracts
+SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 \
+  cargo build --workspace --locked --target wasm32v1-none --release   # Soroban WASM (see DEPLOYMENTS.md toolchain note)
+npm ci && npx hardhat compile                                        # EVM Bridge.sol
 ```
 
-### 5. Generate Prisma clients and push the schema
+### 5. SDK
 
 ```bash
-npm run prisma:generate -w @stellarpay/bridge
-npm run prisma:generate -w @stellarpay/relayer
-npm run prisma:generate -w @stellarpay/indexer
-npm run prisma:generate -w @stellarpay/api
-npm run prisma:db:push -w @stellarpay/api
-```
-
-### 6. Run the services
-
-```bash
-pnpm dev            # everything at once (Turborepo)
-
-# or individually
-npm run dev -w @stellarpay/bridge   # services/payment :4100
-npm run dev -w @stellarpay/indexer   # services/indexer :4200
-npm run dev -w @stellarpay/relayer   # services/cron
-npm run dev -w @stellarpay/api   # apps/api         :4000
-npm run dev -w @stellarpay/dashboard   # apps/web         :3000
+cd StellarPay-SDK
+npm ci && npm run build
 ```
 
 ## Testing
 
-```bash
-pnpm test                                          # whole workspace (turbo)
-npm test -w @stellarpay/sdk   # single package
-
-# Soroban
-cd contracts && cargo test --workspace --locked
-
-# EVM
-cd contracts && npm ci && npx hardhat test
-```
-
-Test locations are listed in
-[`.github/CONTRIBUTING.md` → Where the tests live](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/.github/CONTRIBUTING.md#2-run-one-test-the-60-second-sanity-check).
-
-## Type checking and linting
+Each repository is tested independently:
 
 ```bash
-pnpm typecheck     # tsc --noEmit across the workspace (turbo)
-pnpm lint          # eslint for the packages that define a lint script
-pnpm format:check  # prettier --check over json/md/yml/yaml
+# Contracts: 132 Rust tests + Hardhat Bridge tests
+cd StellarPay-Contracts && cargo test --workspace --locked
+cd StellarPay-Contracts && npx hardhat test
+
+# Backend: api 39, indexer 57, bridge 52, relayer 1
+cd StellarPay-Backend && npm test
+
+# SDK: 18
+cd StellarPay-SDK && npm test
+
+# Frontend: 3
+cd StellarPay-Frontend && npm test
 ```
 
-CI runs the same commands — see
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+## Type checking, linting and formatting
+
+```bash
+# Frontend
+npm run typecheck && npm run lint
+
+# Backend
+npm run typecheck && npm run lint && npm run format:check
+
+# SDK
+npm run typecheck && npm run lint && npm run format:check
+
+# Contracts
+cargo fmt --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+
+# Infrastructure
+npm run validate && npm run check:compose && npm run format:check
+```
+
+CI runs these from each repository's workflow; the monorepo's old Turbo pipeline
+is no longer the entry point.
 
 ## Building for production
 
 ```bash
-pnpm build
+cd StellarPay-Frontend && npm run build
+cd StellarPay-Backend && npm run build
+cd StellarPay-SDK && npm run build
+cd StellarPay-Contracts && cargo build --workspace --target wasm32v1-none --release
 ```
 
-The dashboard build needs `NEXT_PUBLIC_API_URL` and
-`NEXT_PUBLIC_STELLAR_CONTROLLER` (see `apps/web/.env.example`).
+The frontend build needs `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STELLAR_RPC` and
+the contract IDs (see its `.env.example`).
 
 ## Git workflow
 
-[Conventional Commits](https://www.conventionalcommits.org/), enforced by
-commitlint:
+[Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
 feat(scope): description
@@ -156,36 +164,26 @@ security: description
 perf(scope): description
 ```
 
-### Hooks
+Create the change in the repository that owns it. A change that crosses
+repositories (e.g. a contract redeploy) is a coordinated release, not a monorepo
+commit — see [`repositories.md`](repositories.md) § Update protocol.
 
-- **pre-commit** — Husky runs `lint-staged` (Prettier + ESLint) and commitlint
-  on staged files.
-- **pre-push** — per-service type check and test scripts.
+## Adding a contract
 
-## Adding a new package
-
-1. Create `packages/my-package/` with a `package.json` whose name is
-   `@stellarpay/my-package`.
-2. Add a `tsconfig.json` extending `@stellarpay/tsconfig/base.json`.
-3. Add the directory to `pnpm-workspace.yaml`.
-4. Run `npm install` and commit the updated `package-lock.json`.
-
-## Adding a new contract
-
-1. Create `contracts/my-contract/soroban/` with a `Cargo.toml` that uses the
-   workspace `soroban-sdk` version (`=27.0.6`).
-2. Add the member to `contracts/Cargo.toml`.
-3. Add unit tests in the contract module and, if it interacts with other
-   contracts, an integration test under `contracts/integration-tests/`.
+1. Create `my-contract/soroban/` with a `Cargo.toml` using the workspace
+   `soroban-sdk` version (`=29.0.1`).
+2. Add the member to `Cargo.toml`.
+3. Add unit tests and, if it interacts with other contracts, an integration test
+   under `integration-tests/`.
 4. Run `cargo fmt`,
    `cargo clippy --workspace --all-targets --locked -- -D warnings` and
    `cargo test --workspace --locked`.
-5. Update `docs/invariants.md` if the contract introduces or changes an
-   invariant.
+5. Update [`invariants.md`](invariants.md) if the contract introduces or changes
+   an invariant.
 
 ## API development
 
-- Routes: `apps/api/src/routes/`
+- Routes: `StellarPay-Backend/apps/api/src/routes/`
 - Middleware: `apps/api/src/middleware/`
 - Tests: `apps/api/src/tests/`
 - Prisma schema: `apps/api/prisma/schema.prisma`
@@ -193,6 +191,6 @@ perf(scope): description
 
 ## Deployment
 
-See [`docs/deployment.md`](deployment.md) for the deployment runbook and
-[`DEPLOYMENTS.md`](DEPLOYMENTS.md) for the current addresses and their
-verification status.
+See [`deployment.md`](deployment.md) for the runbook and
+[`DEPLOYMENTS.md`](DEPLOYMENTS.md) for current addresses, parity status and
+verification evidence.

@@ -7,7 +7,7 @@ Thank you to everyone who has contributed.
 
 | Name / Handle | Role           | Contributions                                                    |
 | ------------- | -------------- | ---------------------------------------------------------------- |
-| @ZuLu0890     | Lead Developer | Protocol architecture, Soroban contracts, bridge middleware, SDK |
+| @Zulu089017   | Lead Developer | Protocol architecture, Soroban contracts, bridge middleware, SDK |
 
 ## Early Testers & Reviewers
 

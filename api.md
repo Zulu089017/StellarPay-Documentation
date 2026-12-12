@@ -36,13 +36,51 @@ Returns a list of supported markets.
 
 Single-market detail, e.g. `/v1/markets/XLM`.
 
+### `GET /v1/stats`
+
+Protocol totals derived from Soroban simulations plus indexed 24h activity.
+`volume24hUsd` is `null` when the activity aggregation fails.
+
+```json
+{
+  "source": "onchain",
+  "tvlUsd": 12345.67,
+  "totalBorrowUsd": 800.0,
+  "utilization": 0.65,
+  "markets": [],
+  "volume24hUsd": 42.5,
+  "wraps24h": 0,
+  "unwraps24h": 0,
+  "lendingEvents24h": 12,
+  "updatedAt": "2026-12-12T00:00:00.000Z"
+}
+```
+
+### `GET /v1/liquidatable`
+
+Indexed borrowers whose live health factor is below `1.0`. Each entry includes
+collateral, debt, `maxRepay` (50% close factor) and the USD values used. The
+endpoint reads each position from Soroban; if every simulation fails it returns
+`502` rather than an empty list.
+
+### `GET /v1/history/:user`
+
+Normalized lending, wrap, unwrap and bridge history for a Stellar account,
+newest first. Entries carry `hash`, `type`, `asset`, `amount` (base units),
+`timestamp`, `status`, `chain` and optional `chainId`.
+
 ### `GET /v1/positions/:user`
+
+Reads the vault and oracle through Soroban RPC. Invalid StrKey addresses return
+`400`; RPC/simulation failure returns `502`.
 
 ```json
 {
   "user": "G...",
   "collateral": { "XLM": "1000000000" },
-  "debt": { "USDC": "50000000" }
+  "debt": { "USDC": "50000000" },
+  "source": "onchain",
+  "updatedAt": "2026-12-12T00:00:00.000Z"
 }
 ```
 
@@ -93,5 +131,7 @@ pushes JSON frames:
 
 ## Auth
 
-The public API is unauthenticated. The `relayer` and `bridge` services
-authenticate via Postgres-issued JWTs (out of scope for this doc).
+The public API is unauthenticated today. `src/auth.ts` contains HMAC-SHA256
+token helpers and API-key validation for future service-to-service use, but the
+current routes do not enforce them. If `NODE_ENV=production` and `AUTH_SECRET`
+is missing, the process refuses to start.

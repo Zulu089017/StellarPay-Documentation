@@ -17,17 +17,17 @@ over the chain, the API, versioned packages and container images.
 
 ## Interfaces (what one repo may rely on)
 
-| From → To            | Interface                                                                                                     | Version / stability                           |
-| -------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Frontend → Backend   | HTTP `GET /v1/markets`, `/v1/positions/:user`, `/v1/health-factor/:user`, `POST /v1/quote/*`; WS `/v1/stream` | API is additive; breaking change = `/v2`      |
-| Frontend → SDK       | `@stellarpay/sdk` npm package (vendored tarball until published)                                              | SemVer; breaking change = major               |
-| Frontend → Contracts | Soroban transactions signed by the user's wallet                                                              | Contract ABI + deployed IDs                   |
-| Backend → Contracts  | Soroban RPC `simulateTransaction`, `getEvents`; EVM `eth_getLogs`                                             | Contract ABI + deployed IDs                   |
-| Backend → Frontend   | CORS origins (`CORS_ORIGINS`) must include the frontend origin                                                | Config                                        |
-| SDK → Backend        | Same REST/WS endpoints as the frontend                                                                        | Same as above                                 |
-| Contracts → SDK/Apps | `deployments/manifest.json` (contract IDs) copied into the SDK manifest                                       | Deployment record, never hand-edited          |
-| All → Documentation  | Human-readable specs                                                                                          | No runtime dependency                         |
-| All → Infrastructure | Container image (tag) and the environment variable names in each `.env.example`                               | Image tag + env contract; breaking = new name |
+| From → To            | Interface                                                                                                                                                           | Version / stability                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Frontend → Backend   | HTTP `GET /v1/markets`, `/v1/stats`, `/v1/positions/:user`, `/v1/health-factor/:user`, `/v1/history/:user`, `/v1/liquidatable`, `POST /v1/quote/*`; WS `/v1/stream` | API is additive; breaking change = `/v2`      |
+| Frontend → SDK       | `@stellarpay/sdk` npm package (vendored tarball until published)                                                                                                    | SemVer; breaking change = major               |
+| Frontend → Contracts | Soroban transactions signed by the user's wallet                                                                                                                    | Contract ABI + deployed IDs                   |
+| Backend → Contracts  | Soroban RPC `simulateTransaction`, `getEvents`; EVM `eth_getLogs`                                                                                                   | Contract ABI + deployed IDs                   |
+| Backend → Frontend   | CORS origins (`CORS_ORIGINS`) must include the frontend origin                                                                                                      | Config                                        |
+| SDK → Backend        | Same REST/WS endpoints as the frontend                                                                                                                              | Same as above                                 |
+| Contracts → SDK/Apps | `deployments/manifest.json` (contract IDs) copied into the SDK manifest                                                                                             | Deployment record, never hand-edited          |
+| All → Documentation  | Human-readable specs                                                                                                                                                | No runtime dependency                         |
+| All → Infrastructure | Container image (tag) and the environment variable names in each `.env.example`                                                                                     | Image tag + env contract; breaking = new name |
 
 ## Shared truth
 

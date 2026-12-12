@@ -54,5 +54,5 @@ grep -rn "ATTESTER_KEYS" infra/ services/payment/.env.example
 ## References
 
 - [`infra/kubernetes/02-payment.yaml`](https://github.com/Zulu089017/DeFi-Lending-StellarPay/blob/main/infra/kubernetes/02-payment.yaml)
-- [`services/payment/.env.example`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/payment/.env.example)
+- [`services/payment/.env.example`](https://github.com/Zulu089017/StellarPay-Backend/blob/main/payment/.env.example)
 - [`docs/disaster-recovery.md`](../disaster-recovery.md) § key rotation

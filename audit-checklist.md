@@ -34,7 +34,7 @@
 - [x] Unit tests for each Soroban contract function
 - [x] Invariant tests — 42 `invariant_*` tests (18 lending, 6 liquidation, 6
       controller, 4 oracle, 4 collateral vault, 4 wrapped asset) execute and
-      pass on Rust 1.91.0 + soroban-sdk 27.0.6; see `docs/invariants.md` § 4
+      pass on Rust 1.91.0 + soroban-sdk 29.0.1; see `docs/invariants.md` § 4
 - [x] Bridge unit tests (Solidity, attest signing)
 - [x] Fuzz tests for Soroban financial math (LCG-based PRNG, 50-100 iterations)
 - [x] Property-based tests (random op sequences + invariant checks)
@@ -109,7 +109,7 @@
 
 ### Rust / Soroban (`contracts/`)
 
-- The Soroban job pins `dtolnay/rust-toolchain@1.91.0` (the soroban-sdk 27 MSRV)
+- The Soroban job pins `dtolnay/rust-toolchain@1.91.0` (the soroban-sdk 29 MSRV)
   with `targets: wasm32v1-none, components: rustfmt, clippy`. Keep the
   `components` input as a single scalar (block style): the earlier flow-style
   `with: { ..., components: rustfmt, clippy }` made GitHub parse `clippy` as a
@@ -117,7 +117,7 @@
   `'cargo-clippy' is not installed`.
 - **Use the `wasm32v1-none` target for wasm builds.** On Rust 1.82+,
   `wasm32-unknown-unknown` enables `reference-types`/`multi-value` features that
-  soroban-sdk 27's `build.rs` rejects; `wasm32v1-none` (Rust 1.84+) is the
+  soroban-sdk 29's `build.rs` rejects; `wasm32v1-none` (Rust 1.84+) is the
   Soroban-native target.
 - All cargo commands run with `--locked` against the committed `Cargo.lock`, so
   a crates.io drift cannot silently change the resolved dependency graph.

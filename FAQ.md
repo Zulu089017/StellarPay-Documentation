@@ -2,69 +2,69 @@
 
 ## General
 
-**What is StellarPay?** StellarPay is a cross-chain lending protocol built on
-Stellar's Soroban smart contract platform. It wraps tokens from Ethereum,
-Polygon, and Solana into Stellar-native assets, then enables lending, borrowing,
-and automated liquidation with sub-cent fees and 5-second finality.
+**What is StellarPay?** StellarPay is a Soroban lending protocol on Stellar
+Testnet. You supply collateral, borrow against it, and monitor positions with
+sub-cent fees and 5-second finality. Cross-chain wrapping through an EVM bridge
+is on the roadmap but **not deployed**; wrap/unwrap are disabled in the UI.
 
 **Why Stellar instead of Ethereum L2s?** Stellar offers native sub-5-second
 finality and ~$0.000005 transaction fees without requiring rollups or
-sidechains. This makes it ideal for high-frequency DeFi operations like lending
-and liquidation.
+sidechains. This makes it suitable for high-frequency DeFi operations like
+lending and liquidation.
 
-**Is StellarPay audited?** Not yet. A formal audit is targeted for **Q1 2027**
-(Trail of Bits primary, Halborn backup); no engagement has been signed. Until
-then, the protocol is in testnet-only mode. See [SECURITY.md](SECURITY.md) and
+**Is StellarPay audited?** No. A formal third-party audit has not been performed
+and no engagement is signed. The protocol is testnet-only. See
+[SECURITY.md](SECURITY.md) and
 [`docs/verification-status.md`](verification-status.md).
 
 ## Using the Protocol
 
-**How do I bridge assets to Stellar?**
+**Can I bridge assets to Stellar?**
 
-1. Connect your Freighter wallet
-2. Go to the Bridge page
-3. Select your source chain and token
-4. Enter the amount and your Stellar destination address
-5. Confirm the transaction on the source chain
-6. Wait ~10-30 seconds for attestation and minting
+No. The EVM bridge and attester set are not deployed on Stellar Testnet, so the
+Bridge page is disabled. Lending works directly with the assets already
+configured in the pool (XLM and USDC in the UI).
 
 **What assets are supported?**
 
-- **Native**: XLM
-- **Wrapped**: wETH, wUSDC (deployed on testnet — see
+- **Lending**: XLM and USDC on Stellar Testnet (see
   [`DEPLOYMENTS.md`](DEPLOYMENTS.md))
-- More assets can be added through governance proposals
+- **Wrapped assets**: `wETH`/`wUSDC` contracts exist on Testnet, but the bridge
+  that would mint them is not deployed
+- More assets can only be enabled once they are configured in the pool and vault
 
 **What are the fees?**
 
 - **Stellar network fee**: ~$0.000005 per transaction
-- **Protocol fee**: 0.1% of borrow interest (configurable)
-- **Liquidation bonus**: 5% for liquidators (configurable)
+- **Protocol fee**: configured on-chain (see the deployed contracts)
+- **Liquidation bonus**: configured on-chain
 
 ## Lending
 
 **How is the interest rate determined?** StellarPay uses a kinked linear
-interest rate model. Below 80% utilization, the rate increases slowly. Above
-80%, it increases steeply to incentivize repayments and new deposits.
+interest rate model. Below the kink the rate increases slowly; above it, it
+increases steeply to incentivize repayments and new deposits. Rates are read
+from the lending pool contract.
 
-**What is the Health Factor?** Health Factor (HF) = Total Collateral Value /
-Total Borrow Value. If HF < 1.0, your position can be liquidated. We recommend
-maintaining HF > 1.5.
+**What is the Health Factor?** Health Factor = Σ(collateral value × liquidation
+threshold) / Σ(debt value), using oracle prices. If HF < 1.0, your position can
+be liquidated. We recommend maintaining HF > 1.5.
 
 **How do liquidations work?** When a borrower's HF drops below 1.0, anyone can
-liquidate up to 50% of their debt. The liquidator receives the collateral
-value + a 5% bonus (minus a protocol fee). Liquidations are fully automated on
-Soroban.
+liquidate up to 50% of their debt. The liquidator receives the seized collateral
+plus the configured bonus (minus a protocol fee). Liquidations are
+permissionless and settled atomically on Soroban. Note: the contracts deployed
+on Testnet predate the current liquidation fix and must be redeployed to match
+the source.
 
 ## Technical
 
 **Which wallets are supported?**
 
 - **Stellar**: Freighter (browser extension)
-- **EVM**: MetaMask, WalletConnect-compatible wallets
 
-**What chains are supported for bridging?** Ethereum mainnet, Polygon, and
-Solana (coming Q4 2026).
+**What chains are supported for bridging?** None today. Ethereum and Polygon are
+the planned source chains; Solana is not implemented.
 
 **Can I run my own bridge/indexer?** Yes! The entire stack is open source and
 designed as independent services. See the [Deployment Guide](deployment.md) and

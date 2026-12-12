@@ -63,4 +63,4 @@ stellar contract info CBNG3R6J2S4ZP7OEKIOS2JRVOJWG6YA56UR6N4Z4ZWIOH6LEX6R4NI2X -
 
 - [`DEPLOYMENTS.md`](../DEPLOYMENTS.md)
 - [`docs/verification-status.md`](../verification-status.md)
-- [`contracts/scripts/deploy-testnet.mjs`](https://github.com/ZuLu0890/StellarPay-Contracts/blob/main/scripts/deploy-testnet.mjs)
+- [`contracts/scripts/deploy-testnet.mjs`](https://github.com/Zulu089017/StellarPay-Contracts/blob/main/scripts/deploy-testnet.mjs)

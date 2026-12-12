@@ -48,7 +48,7 @@ pnpm test
 
 ## References
 
-- [`services/notification/src/websocket.ts`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/notification/src/websocket.ts)
-- [`services/payment/tests/`](https://github.com/ZuLu0890/StellarPay-Backend/tree/main/payment/tests)
+- [`services/notification/src/websocket.ts`](https://github.com/Zulu089017/StellarPay-Backend/blob/main/notification/src/websocket.ts)
+- [`services/payment/tests/`](https://github.com/Zulu089017/StellarPay-Backend/tree/main/payment/tests)
   — the pattern to follow
 - [`docs/feature-evidence.md`](../feature-evidence.md) § 3

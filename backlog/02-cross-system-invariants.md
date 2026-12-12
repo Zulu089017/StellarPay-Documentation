@@ -68,5 +68,5 @@ cargo test --workspace --locked
 ## References
 
 - [`docs/invariants.md`](../invariants.md) § 8
-- [`contracts/integration-tests/src/cross_contract.rs`](https://github.com/ZuLu0890/StellarPay-Contracts/blob/main/integration-tests/src/cross_contract.rs)
+- [`contracts/integration-tests/src/cross_contract.rs`](https://github.com/Zulu089017/StellarPay-Contracts/blob/main/integration-tests/src/cross_contract.rs)
 - [`docs/audit-checklist.md`](../audit-checklist.md)

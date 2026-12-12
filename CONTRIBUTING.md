@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-git clone https://github.com/ZuLu0890/StellarPay-Documentation.git
+git clone https://github.com/Zulu089017/StellarPay-Documentation.git
 cd StellarPay-Documentation
 npm ci
 ```

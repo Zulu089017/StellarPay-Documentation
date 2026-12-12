@@ -39,51 +39,52 @@
 
 StellarPay supports the following Stellar wallets:
 
-| Wallet                                  | Status       | Notes                      |
-| --------------------------------------- | ------------ | -------------------------- |
-| [Freighter](https://www.freighter.app/) | ✅ Supported | Browser extension          |
-| [xBull](https://xbull.app/)             | ✅ Supported | Browser extension + mobile |
-| [Lobstr](https://lobstr.co/)            | ⏳ Planned   | Mobile + web               |
-| [Albedo](https://albedo.link/)          | ⏳ Planned   | Identity-based             |
+| Wallet                                  | Status       | Notes                         |
+| --------------------------------------- | ------------ | ----------------------------- |
+| [Freighter](https://www.freighter.app/) | ✅ Supported | Browser extension (Testnet)   |
+| [xBull](https://xbull.app/)             | ⏳ Planned   | Not wired in the frontend yet |
+| [Lobstr](https://lobstr.co/)            | ⏳ Planned   | Mobile + web                  |
+| [Albedo](https://albedo.link/)          | ⏳ Planned   | Identity-based                |
 
 ## Soroban Contract Deployment
 
-The StellarPay contracts are deployed as Soroban **WASM** contracts on the
-Stellar network. Each contract is independently upgradeable by the
-`lending_controller` admin (with timelock + multisig in production).
+The StellarPay contracts are deployed as Soroban **WASM** contracts on Stellar
+Testnet. Each contract is independently upgradeable by the `lending_controller`
+admin (with timelock + multisig in production).
 
-Deployment is fully scripted (no stellar CLI required):
+Build requires `soroban-sdk 29.0.1` and a compatible stellar CLI (25.2.0+):
 
-1. Build the WASMs for `wasm32v1-none`
-   (`cargo build --workspace --target wasm32v1-none --release`).
-2. Run `bash contracts/scripts/deploy-testnet.sh` — the JS deployer
-   (`deploy-testnet.mjs`, stellar-sdk v16) funds the admin via friendbot,
-   uploads the six WASMs, creates the seven contracts, initializes them in
-   dependency order, and verifies each contract's on-chain instance storage.
+1. Build for `wasm32v1-none` with `stellar contract build` (or
+   `cargo build --workspace --target wasm32v1-none --release`).
+2. Run `bash scripts/deploy-testnet.sh` in the StellarPay-Contracts repository —
+   the JS deployer (`deploy-testnet.mjs`, stellar-sdk v16) funds the admin via
+   friendbot, uploads the six WASMs, creates the seven contracts, initializes
+   them in dependency order, and verifies each contract's on-chain instance
+   storage.
 3. Contract IDs are deterministic
    (`sha256(HashIdPreimage::ContractId{ network_id, preimage})` with salt =
-   `sha256(saltLabel)`), so re-runs are resumable and idempotent.
+   `sha256(saltLabel)`).
 4. Secrets (admin + 3 attester keypairs) live in `contracts/.env` (gitignored)
    and are auto-generated on first run.
 
-Contract addresses are published in `packages/packages/sdk/src/manifest.json`,
-the project's `stellar.toml`, and the SEP-1 hosted copy at
-`apps/web/public/.well-known/stellar.toml` (served by the frontend at
-`/.well-known/stellar.toml` with `Access-Control-Allow-Origin: *` so wallets and
-explorers can fetch it cross-origin). Validate with
-`python3 contracts/scripts/validate-sep1.py stellar.toml`, which checks TOML
-structure, StrKey checksums, and live on-chain existence of every listed
-contract.
+**Current caveat:** the WASM deployed on 2026-11-04 was built with
+`soroban-sdk 27.0.6`; the source now pins 29.0.1, so the deployed code and the
+source do not match (0/6). Contract addresses are published in
+`StellarPay-SDK/src/manifest.json` and the project's `stellar.toml`. Validate
+with `python3 scripts/validate-sep1.py stellar.toml` in the contracts
+repository.
 
 ## Event Streaming
 
-StellarPay uses Stellar Horizon's **transaction streaming** to observe contract
-events in near-real-time:
+StellarPay reads Soroban contract events through Soroban RPC:
 
-1. The `indexer` service subscribes to Horizon's
-   `/accounts/{CONTROLLER}/operations` SSE stream.
-2. Each `invokeHostFunction` operation is parsed and persisted to Postgres.
+1. The `indexer` service calls Soroban RPC `getEvents` for the configured
+   contract IDs, persisting a cursor between runs.
+2. Events are decoded and persisted to Postgres.
 3. The `api` WebSocket layer pushes filtered events to subscribed clients.
+
+Horizon is used for account/transaction lookups (balances, friendbot, explorer
+links), not for contract event streaming.
 
 ## Stellar Asset Information
 

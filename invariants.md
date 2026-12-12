@@ -76,7 +76,7 @@
 > (V-1, V-2, V-3, V-5), 4 wrapped asset (W-3…W-6). L-7 and L-8 were added
 > (2026-08) along with the `LastAccrual` initialization fix they exposed.
 > Migration history:
-> [`contracts/BUILD_ENV_NOTES.md`](https://github.com/ZuLu0890/StellarPay-Contracts/blob/main/BUILD_ENV_NOTES.md).
+> [`contracts/BUILD_ENV_NOTES.md`](https://github.com/Zulu089017/StellarPay-Contracts/blob/main/BUILD_ENV_NOTES.md).
 >
 > **Counts as of 2026-10-20.** The workspace contains **113 `#[test]`
 > functions**, of which **42 are named `invariant_*`** (18 lending pool, 6
@@ -105,23 +105,24 @@ Verified on Stellar testnet on 2026-11-04 with real transactions
 Consequences: solvent borrowers can be liquidated (theft of collateral), and
 insolvent positions cannot be closed (bad debt). Both directions are critical.
 Invariant **Q-1** was false for the code that produced the 2026-11-04 evidence.
-**It was rewritten on 2026-11-05** to value both sides through `oracle.value_of`
-and to gate on `debt_value > coll_value * min(pool.ltv_bps, 7500) / 10_000`;
-regression tests R-1…R-7 assert the oracle comparison (solvent position reverts,
-insolvent position liquidates). The rewrite has **not** been re-run under
-`cargo` yet — the 2026-11-05 environment had no Rust toolchain — so Q-1 is
-"implemented, pending toolchain verification".
+**It was rewritten on 2026-11-05** to value both sides through
+`oracle.value_of`; on 2026-12-12 the gate was corrected to use the collateral
+vault's `liq_threshold_bps` (not the pool's borrow LTV): liquidation requires
+`debt_value > coll_value * liq_threshold_bps / 10_000`. Regression tests R-1…R-9
+(including R-8, which pins the vault threshold, and R-9, which rejects invalid
+config) run under `cargo` and pass. This source is **not deployed** — the
+2026-11-04 WASM still contains the broken raw-unit gate.
 
 ## 5. Liquidation Engine (`liquidation`)
 
-| #   | Invariant                                                                                                                                                                                                       | Type                      | Status     |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ---------- |
-| Q-1 | `liquidate(borrower, ...)` reverts unless `debt_value > coll_value * min(pool.ltv_bps, 7500) / 10_000`, both valued via `oracle.value_of` — ⚠️ **rewritten 2026-11-05, pending `cargo` verification (see §5a)** | Only-liquidate-underwater | ✅ (unrun) |
-| Q-2 | `liquidate` reverts if `repay_amount > close_factor_bps / 10_000 * debt_of(borrower, debt_asset)`                                                                                                               | Close-factor              | ✅         |
-| Q-3 | `liquidator_share = repay + bonus - fee`, where `fee = fee_bps * bonus / 10_000`                                                                                                                                | Algebraic                 | ✅         |
-| Q-4 | The protocol never receives more than `fee_bps * bonus / 10_000` of seized collateral                                                                                                                           | Fee bounded               | ✅         |
-| Q-5 | **(Closed 2026-08)** The on-chain engine cross-calls `lending_pool.repay_on_behalf` and `collateral_vault.seize` in a single transaction                                                                        | Atomicity                 | ✅         |
-| Q-6 | **(Closed 2026-08)** `lending_pool.repay_on_behalf` succeeds before `collateral_vault.seize` runs                                                                                                               | Ordering                  | ✅         |
+| #   | Invariant                                                                                                                                                                                                                                                             | Type                      | Status |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------ |
+| Q-1 | `liquidate(borrower, ...)` reverts unless `debt_value > coll_value * liq_threshold_bps / 10_000`, both valued via `oracle.value_of`; config validated (`bonus`/`fee` ≤ 100%, `close_factor` in 1…10 000 bps) — **fixed in source, not deployed; 132 Rust tests pass** | Only-liquidate-underwater | ✅     |
+| Q-2 | `liquidate` reverts if `repay_amount > close_factor_bps / 10_000 * debt_of(borrower, debt_asset)`                                                                                                                                                                     | Close-factor              | ✅     |
+| Q-3 | `liquidator_share = repay + bonus - fee`, where `fee = fee_bps * bonus / 10_000`                                                                                                                                                                                      | Algebraic                 | ✅     |
+| Q-4 | The protocol never receives more than `fee_bps * bonus / 10_000` of seized collateral                                                                                                                                                                                 | Fee bounded               | ✅     |
+| Q-5 | **(Closed 2026-08)** The on-chain engine cross-calls `lending_pool.repay_on_behalf` and `collateral_vault.seize` in a single transaction                                                                                                                              | Atomicity                 | ✅     |
+| Q-6 | **(Closed 2026-08)** `lending_pool.repay_on_behalf` succeeds before `collateral_vault.seize` runs                                                                                                                                                                     | Ordering                  | ✅     |
 
 ## 6. Lending Controller (`lending_controller`)
 
@@ -197,7 +198,7 @@ insolvent position liquidates). The rewrite has **not** been re-run under
 
 > **✅ Status of the invariant tests in this repo.** Every invariant in this
 > document now has a corresponding executing test (see § 4 for the breakdown),
-> on the pinned toolchain (Rust 1.91.0, soroban-sdk 27.0.6, `wasm32v1-none`) —
+> on the pinned toolchain (Rust 1.91.0, soroban-sdk 29.0.1, `wasm32v1-none`) —
 > zero failures. Cross-contract integration tests (Q-5, Q-6, C-7, C-8) are
 > **closed (2026-08)** — the liquidation engine calls `pool.repay_on_behalf` and
 > `vault.seize` atomically, and the controller cross-calls `wrapped_asset`,
@@ -211,10 +212,11 @@ insolvent position liquidates). The rewrite has **not** been re-run under
 > randomised X-1 conservation test), and the `unwrap` → `Bridge.release`
 > pipeline that produces their inputs is wired in
 > `services/payment/src/{chains/stellar.ts,release/evmRelease.ts}` with state
-> machine tests. Note: this pipeline is **not yet wired end to end** against a
-> live `Bridge.release` (Issue #71); the contract-defined path exists but the
-> on-chain-to-off-chain wiring that would produce real EVM `Released` events has
-> not been completed.
+> machine tests. The unwrap → release wiring landed under Issue #71 (closed
+> 2026-11-06) and is gated in `services/payment/src/index.ts` by the
+> `ETHEREUM_/POLYGON_RELEASE_TOKEN`, relayer key and `EVM_ATTESTER_KEYS`
+> settings. It has **never been exercised against a live `Bridge.release`**,
+> because no EVM Bridge is deployed.
 >
 > **Live reconciliation (2026-11-01).** `services/indexer/src/reconcile/`
 > evaluates X-1…X-4 against real inputs: on-chain views are read with
@@ -230,7 +232,7 @@ insolvent position liquidates). The rewrite has **not** been re-run under
 > EVM `Bridge` is deployed, so the checks currently pass on empty state; (2) X-1
 > is an aggregate token check, since the indexer does not model a per-token
 > mapping between EVM tokens and wrapped Stellar assets; (3) the release
-> pipeline (unwrap → `Bridge.release`) still has not been exercised against a
-> live `Bridge` — this is Issue #71; it is implemented and unit-tested but not
-> wired end to end. Migration history:
-> [`contracts/BUILD_ENV_NOTES.md`](https://github.com/ZuLu0890/StellarPay-Contracts/blob/main/BUILD_ENV_NOTES.md).
+> pipeline (unwrap → `Bridge.release`) has never been exercised against a live
+> `Bridge` — the code is wired and unit-tested, but no EVM Bridge is deployed.
+> Migration history:
+> [`contracts/BUILD_ENV_NOTES.md`](https://github.com/Zulu089017/StellarPay-Contracts/blob/main/BUILD_ENV_NOTES.md).

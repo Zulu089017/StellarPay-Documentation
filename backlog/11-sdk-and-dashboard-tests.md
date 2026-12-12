@@ -62,5 +62,5 @@ npm test -w @stellarpay/dashboard
 
 ## References
 
-- [`packages/sdk/src/client.ts`](https://github.com/ZuLu0890/StellarPay-SDK/blob/main/src/client.ts)
-- [`apps/web/components/wallet/wallet-connect.tsx`](https://github.com/ZuLu0890/StellarPay-Frontend/blob/main/components/wallet/wallet-connect.tsx)
+- [`packages/sdk/src/client.ts`](https://github.com/Zulu089017/StellarPay-SDK/blob/main/src/client.ts)
+- [`apps/web/components/wallet/wallet-connect.tsx`](https://github.com/Zulu089017/StellarPay-Frontend/blob/main/components/wallet/wallet-connect.tsx)

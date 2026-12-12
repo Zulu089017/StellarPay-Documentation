@@ -1,156 +1,110 @@
-# Demo Script — StellarPay Cross-Chain Lending Flow
+# Demo Script — StellarPay Lending on Testnet
 
-> **Duration:** 3–5 minutes **Recording tool:** Loom (free), OBS (free), or
-> QuickTime (macOS) **Target audience:** SCF Wave 8 grant reviewers
+> **Duration:** 3–5 minutes **Recording tool:** Loom, OBS, or QuickTime
+>
+> **There is no hosted demo and no recorded video yet.** `app.spg.xyz` has no
+> DNS record. The dashboard must be run locally and the recording (if made) must
+> show a local instance. Nothing below claims a live hosted URL.
 
-> **There is no hosted demo.** `app.spg.xyz` has no DNS record, so the dashboard
-> must be run locally (see [Setup](#setup-before-recording)) and the recording
-> shows a local instance. The script below never claims a live hosted URL.
+## What the demo can and cannot show
 
-## Setup before recording
+Can show:
 
-1. Start the stack locally and open the dashboard at `http://localhost:3000`
-   (see [Setup](#setup-before-recording) below).
-2. Open Stellar Expert testnet: https://stellar.expert/explorer/testnet
-3. Have the contract addresses open from [DEPLOYMENTS.md](DEPLOYMENTS.md) — and
-   re-verify each ID with
-   `stellar contract info <contract-id> --network testnet` before recording (the
-   table in `DEPLOYMENTS.md` is marked as needing re-verification).
-4. Mute notifications and close unrelated tabs
+- The dashboard reading on-chain markets, utilization, stats and positions from
+  Stellar Testnet
+- A Freighter wallet connected to Testnet
+- Supply, borrow, repay and withdraw signing real Soroban transactions
+- The liquidation monitor listing positions with health factor < 1
+- The `/bridge` page explaining that the bridge is not deployed (wrap/unwrap
+  disabled)
 
-### Setup
+Cannot show:
 
-With the polyrepo split, the stack is started from two separate checkouts.
+- A cross-chain wrap or unwrap (no EVM bridge or attester set is deployed)
+- A hosted deployment
+- The liquidation threshold fix live on-chain (deployed code predates it; see
+  [`DEPLOYMENTS.md`](DEPLOYMENTS.md))
+
+## Setup
 
 ```bash
-# terminal 1 — backend (API on :4000)
+# terminal 1 — Postgres + Redis (from StellarPay-Infrastructure)
+cd StellarPay-Infrastructure
+cp .env.example .env
+npm run dev:up
+
+# terminal 2 — backend (API on :4000)
 cd StellarPay-Backend
 npm ci
 npm run prisma:generate
-docker compose up -d
 cp apps/api/.env.example apps/api/.env
 npm run prisma:db:push -w @stellarpay/api
 npm run dev:api
 
-# terminal 2 — frontend (dashboard on :3000)
+# terminal 3 — frontend (dashboard on :3000)
 cd StellarPay-Frontend
 npm ci
-cp .env.example .env.local      # NEXT_PUBLIC_API_URL=http://localhost:4000
+cp .env.example .env.local           # NEXT_PUBLIC_API_URL=http://localhost:4000
 npm run dev
 ```
+
+Install Freighter, switch it to **Testnet**, and fund the account with Friendbot
+(`https://friendbot.stellar.org/?addr=<public-key>`).
 
 ## Scene-by-scene script
 
 ### Scene 1 — Intro (30s)
 
-- **Show:** The local dashboard landing page (`http://localhost:3000`)
-- **Say:** "StellarPay is a cross-chain lending protocol built on Stellar's
-  Soroban platform. Tokens from Ethereum are wrapped into Stellar-native assets,
-  then supplied, borrowed, and liquidated — all with sub-cent fees and 5-second
-  finality. Let me show you the full flow."
+- **Show:** Local landing page (`http://localhost:3000`)
+- **Say:** "StellarPay is a Soroban lending protocol on Stellar Testnet. You
+  supply collateral, borrow against it, and monitor health factors at sub-cent
+  fees. The EVM bridge is not deployed yet, so this walkthrough covers the
+  lending side."
 
-### Scene 2 — Dashboard overview (45s)
+### Scene 2 — Dashboard (45s)
 
-- **Show:** Navigate to the Dashboard page
-- **Point out:** Markets table (wETH, wUSDC), utilization chart, stats overview
-  (TVL, total supplied, total borrowed)
-- **Show:** The `/bridge`, `/lend`, `/liquidations` navigation tabs
-- **Say:** "This is the dashboard running locally against Stellar testnet. You
-  can see real-time markets data, utilization rates, and the health of the
-  protocol. The bridge page handles cross-chain wrapping, lend handles supply
-  and borrow, and liquidations shows underwater positions."
+- **Show:** `/dashboard` — stats, markets table, utilization chart, live event
+  feed, positions at risk
+- **Say:** "Every number here is read from the deployed contracts or the
+  indexer. TVL and utilization come from Soroban simulations; the event feed
+  streams indexed lending activity."
 
-### Scene 3 — Architecture (30s)
+### Scene 3 — Connect and supply (60s)
 
-- **Show:** The architecture diagram in the README (scroll down)
-- **Say:** "Here's the architecture. Users lock tokens on Ethereum via
-  Bridge.sol. The off-chain bridge middleware watches for Locked events,
-  attesters sign the payload with a 2-of-3 threshold, and the relayer submits
-  the wrap transaction to the Soroban lending controller. The controller mints
-  wrapped tokens, which users can then supply as collateral and borrow against."
+- **Show:** Click **Connect Freighter**, then `/lend`
+- **Say:** "Freighter must be on Testnet; the app rejects mainnet."
+- **Show:** Enter a small XLM amount, submit, approve in Freighter, then open
+  the transaction in Stellar Expert
 
-### Scene 4 — Contracts on Stellar Expert (45s)
+### Scene 4 — Borrow and position (60s)
 
-- **Show:** Stellar Expert for each contract (click through 2–3)
-  - Lending controller:
-    `CDEVH2BOD4SMPNEORPO33A47PWN6A2IBAUETSF6U4XJ6FZ7IMMVMYZUI`
-  - Lending pool: `CCPTC2QKVXFA25CJRRQD7NZZ5WSA27EBWWJH4MFFKSM27SKNKB3H5JQL`
-  - Wrapped ETH: `CBEU47GCJ2IK3RBR2Y7Z5XVYXFIEFAKPWIO5B4IQEIZOICYM4BW6MJYC`
-- **Say:** "The 7 Soroban contracts are deployed on Stellar testnet. Here you
-  can see the lending controller with its 6 storage keys — including the
-  BridgeSet with 3 attester public keys and a 2-of-3 threshold, the admin
-  multisig set, and the contract addresses for wrapped_asset, lending_pool,
-  collateral_vault, and oracle."
+- **Show:** Borrow USDC against the supplied XLM; point out APY, LTV and the
+  health factor read from the chain
+- **Say:** "The position card reads collateral, debt and health factor directly
+  from the vault and oracle contracts."
 
-> ⚠️ Before recording, confirm the contract IDs on-chain
-> (`stellar contract info <id> --network testnet`). The IDs in `DEPLOYMENTS.md`
-> are the ones created in the 2026-08-09 deployment run, but they have not been
-> re-verified against Horizon since.
+### Scene 5 — Repay / withdraw (45s)
 
-### Scene 5 — Multi-attester security (45s)
+- **Show:** Repay part of the debt, then withdraw available collateral
+- **Say:** "Repay and withdraw are also wallet-signed Soroban calls."
 
-- **Show:** The code for `require_bridge` in
-  `contracts/lending/controller/src/lib.rs`
-- **Point out:** The `BridgeSet` struct with Vec of keys and threshold
-- **Point out:** The sorted-index verification loop
-- **Say:** "The bridge uses multi-attester signing. Here's the on-chain
-  verification — it accepts a sorted Vec of key-index and signature pairs,
-  verifies each against its claimed pubkey, and requires at least the threshold
-  of distinct valid attestations. The off-chain signer collects signatures from
-  3 independent attesters with staggered key storage — one hot, one warm in KMS,
-  one cold in HSM."
+### Scene 6 — Bridge status (30s)
 
-### Scene 6 — Invariant tests (30s)
+- **Show:** `/bridge`
+- **Say:** "The bridge UI is deliberately disabled: no EVM bridge or attester
+  set is deployed on Testnet. Wrap and unwrap cannot succeed, and the page says
+  so instead of faking a success."
 
-- **Show:** Terminal running `cargo test --workspace` (or a screenshot of
-  passing tests)
-- **Say:** "The Rust workspace contains 113 test functions, 42 of which are
-  named invariants covering lending pool solvency, liquidation bonus math,
-  oracle median aggregation, and cross-contract integration. The CI pipeline
-  runs clippy with deny-warnings, cargo fmt, and the full test suite on every
-  push."
+### Scene 7 — Verification (30s)
 
-> ⚠️ Show CI output, not a local run, unless a Rust toolchain (1.91.0 +
-> `wasm32v1-none`) is installed — the container used to write this script had no
-> Rust toolchain, so the Soroban suite was verified in CI only (see
-> [`docs/verification-status.md`](verification-status.md)).
-
-### Scene 7 — Close (30s)
-
-- **Show:** Back to the dashboard
-- **Say:** "StellarPay is testnet-deployed and ready for audit. We're requesting
-  SCF Wave 8 funding primarily for a Trail of Bits audit and to complete the
-  multi-attester signing with hardware-backed key storage. The code is open
-  source and all docs are in the repo, and the dashboard you're looking at runs
-  locally against testnet. Thank you for your consideration."
+- **Show:** `docs/verification-status.md` and `DEPLOYMENTS.md`
+- **Say:** "The contracts are deployed on Testnet, but the current source was
+  built with a newer Soroban SDK than the deployment. Parity is currently 0/6
+  and a redeploy is required before claiming parity. There has been no external
+  audit."
 
 ## After recording
 
 1. Upload to YouTube (unlisted) or Loom
-2. Copy the embed URL
-3. Update the README video placeholder with the actual URL
-4. Commit the change
-
-## Video embed code for README
-
-```markdown
-## 🎥 Demo
-
-[![StellarPay Demo](https://img.youtube.com/vi/YOUR_VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=YOUR_VIDEO_ID)
-
-_3-minute walkthrough: cross-chain wrap → supply → borrow → liquidation on
-Stellar testnet_
-```
-
-Or for Loom:
-
-```markdown
-## 🎥 Demo
-
-<a href="https://www.loom.com/share/b3e2b8820d4e46218986618347c8a7ff">
-  <img src="https://cdn.loom.com/sessions/thumbnails/b3e2b8820d4e46218986618347c8a7ff.jpg" alt="StellarPay Demo" width="600">
-</a>
-
-_3-minute walkthrough: cross-chain wrap → supply → borrow → liquidation on
-Stellar testnet_
-```
+2. Update the README video placeholder with the actual URL
+3. Do not describe the bridge as working in the video description

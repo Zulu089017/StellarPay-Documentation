@@ -13,12 +13,14 @@ and this project adheres to
 - **Oracle-priced liquidation (LIQ-RAW-UNITS / LIQ-NO-ORACLE).**
   `liquidation.liquidate` no longer compares raw token units. It values the
   borrower's debt and collateral through `oracle.value_of`, liquidates only when
-  `debt_value > coll_value * min(pool.ltv_bps, 7500) / 10_000`, and converts the
-  repay value (+ `bonus_bps`, − protocol fee) back to collateral units with
-  `oracle.get_price`. `LiquidationConfig` gained an `oracle` address. Regression
-  tests R-1…R-7 cover solvent positions, insolvent positions, the LTV boundary
-  in both directions, a missing oracle price, repeated partial liquidations and
-  bonus inclusion.
+  `debt_value > coll_value * liq_threshold_bps / 10_000` (the vault's
+  liquidation threshold, not the borrow LTV), and converts the repay value (+
+  `bonus_bps`, − protocol fee) back to collateral units with the oracle price.
+  `LiquidationConfig` gained an `oracle` address and configuration is validated
+  (`bonus`/`fee` ≤ 100%, `close_factor` in 1…10 000 bps). Regression tests
+  R-1…R-9 cover solvent positions, insolvent positions, both threshold
+  boundaries, vault-vs-pool threshold selection, a missing oracle price,
+  repeated partial liquidations and bonus inclusion.
 - **Real N-of-M admin threshold (ADMIN-NOT-MULTISIG).**
   `lending_controller.require_admin_multisig` now takes an explicit `approvals`
   list and enforces (a) `len >= threshold`, (b) every approver is a current
@@ -35,11 +37,11 @@ and this project adheres to
   over-repayment capping, healthy and LTV-breaching withdrawals,
   over-withdrawal, and the multisig positive/negative paths.
 
-> The three contract fixes above are **not yet re-verified with `cargo`** — the
-> 2026-11-05 session had no Rust toolchain (`cargo`/`rustc`/`rustup` absent), so
-> the new Rust tests are written but unexecuted. `pnpm test`, `pnpm typecheck`,
-> `pnpm lint` (TS workspace) and `npx hardhat test` (17 passing) were run and
-> pass.
+> The contract fixes above were re-verified on 2026-12-12:
+> `cargo test --workspace --locked` passes 132 tests, and `cargo fmt --check` /
+> `clippy -D warnings` are clean. `npx hardhat test` passes 17 tests. The
+> deployed 2026-11-04 WASM still contains the old behaviour (parity 0/6);
+> redeployment is blocked on the admin key.
 
 - **Fixed `lending_pool` interest accrual never running.** `add_asset` did not
   seed the `LastAccrual` clock and `accrue_interest` treats a missing key as
@@ -77,6 +79,26 @@ and this project adheres to
   regression test
   (`release rejects signatures signed for a different domain (B-7)`) in
   `contracts/test/Bridge.test.ts` proves the domain binding works.
+
+### Fixed
+
+- **Oracle USD scaling (backend).** The deployed oracle is seeded with
+  1e7-scaled USD prices (live probe: USDC `10000000` = $1.00), so `value_of`
+  returns 1e7-scaled USD. The API divided by `1e14`, understating TVL and
+  position values by 10^7. It now divides by `1e7`; oracle comments and Rust
+  test seeds use the same convention.
+- **Live Soroban reads (backend).** The API and relayer pinned
+  `@stellar/stellar-sdk` 12, which fails against the current RPC
+  (`TypeError: Bad union switch: 1`). Both now use 16.4.1 (matching the
+  indexer/bridge/SDK), and `getProtocolStats()` returns live data. Negative
+  on-chain totals from the deployed pool (corrupt `total_borrow = -39`) are
+  clamped to zero.
+- **Missing `assets()` view fallback (SDK + API).** The deployed pool predates
+  the `assets()` view; market discovery now falls back to `stellar.marketAssets`
+  / `STELLAR_MARKET_ASSETS` instead of failing with
+  `HostError: Error(WasmVm, MissingValue)`.
+- **SDK ESM manifest import.** `@stellarpay/sdk` emitted a JSON re-export
+  without `with { type: "json" }`, which broke ESM consumers on Node 22+.
 
 ### Added
 

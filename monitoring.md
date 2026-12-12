@@ -1,10 +1,11 @@
 # StellarPay Monitoring & Observability Guide
 
-> **Status: implemented (2026-08).** Every TypeScript service exposes a
-> Prometheus `/metrics` endpoint, and `infra/monitoring/` ships the scrape
-> config, alerting rules, and a Grafana dashboard. Local bring-up is
-> `docker compose -f infra/docker/docker-compose.yml up prometheus grafana`;
-> Kubernetes manifests are in `infra/kubernetes/08-monitoring.yaml`.
+> **Status: implemented (2026-08).** The TypeScript services expose a Prometheus
+> `/metrics` endpoint, and `StellarPay-Infrastructure/monitoring/` ships the
+> scrape config, alerting rules, and a Grafana dashboard. Local bring-up (from
+> the infrastructure repository root) is
+> `docker compose -f docker/docker-compose.yml up prometheus grafana`;
+> Kubernetes manifests are in `kubernetes/08-monitoring.yaml`.
 
 ## Architecture overview
 
@@ -94,8 +95,8 @@ Every process also exports Node.js runtime metrics under the `spg_node_` prefix
 | **P2 — Warning**  | Elevated error rate, high latency, growing queue. Investigate within 30 min. |
 | **P3 — Info**     | Minor metrics anomaly, slow leak. Fix during business hours.                 |
 
-Alerting rules ship in `infra/monitoring/prometheus/alerts.yml` (mirrored into
-the k8s ConfigMap in `infra/kubernetes/08-monitoring.yaml`).
+Alerting rules ship in `monitoring/prometheus/alerts.yml` (mirrored into the k8s
+ConfigMap in `kubernetes/08-monitoring.yaml`).
 
 ## Rate limiting
 
@@ -144,7 +145,7 @@ Kubernetes liveness and readiness probes are configured in each pod's manifest.
 
 ```bash
 # Postgres + Redis + all services + Prometheus (:9090) + Grafana (:3001)
-docker compose -f infra/docker/docker-compose.yml up
+docker compose --env-file .env -f docker/docker-compose.yml up
 
 # Open the dashboard (anonymous viewer):
 #   http://localhost:3001  →  StellarPay Protocol dashboard
@@ -159,7 +160,7 @@ docker compose -f infra/docker/docker-compose.yml up
 
 ## Dashboard
 
-`infra/monitoring/grafana/dashboards/stellarpay.json` is a provisioned Grafana
+`monitoring/grafana/dashboards/stellarpay.json` is a provisioned Grafana
 dashboard showing:
 
 - **Bridge**: mints, attestation errors, event lag, pending queue
@@ -167,5 +168,5 @@ dashboard showing:
 - **Indexer**: events ingested, EVM lag
 - **API**: request rate by status, p95 latency, rate-limit hits
 
-The same dashboard JSON is embedded in `infra/kubernetes/08-monitoring.yaml` for
-k8s deployments.
+The same dashboard JSON is embedded in `kubernetes/08-monitoring.yaml` for k8s
+deployments.

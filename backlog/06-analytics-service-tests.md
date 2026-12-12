@@ -42,5 +42,5 @@ pnpm test
 
 ## References
 
-- [`services/analytics/src/tvl.ts`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/analytics/src/tvl.ts)
-- [`services/indexer/tests/index.test.ts`](https://github.com/ZuLu0890/StellarPay-Backend/blob/main/indexer/tests/index.test.ts)
+- [`services/analytics/src/tvl.ts`](https://github.com/Zulu089017/StellarPay-Backend/blob/main/analytics/src/tvl.ts)
+- [`services/indexer/tests/index.test.ts`](https://github.com/Zulu089017/StellarPay-Backend/blob/main/indexer/tests/index.test.ts)

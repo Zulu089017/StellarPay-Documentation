@@ -5,26 +5,34 @@ StellarPay cross-chain lending protocol.
 
 - Repository: `StellarPay-Documentation`
 - License: Apache-2.0
-- Entry point for the whole project:
+- Migration reference: the original monorepo,
   [DeFi-Lending-StellarPay](https://github.com/Zulu089017/DeFi-Lending-StellarPay)
 
-> **Status: testnet, pre-audit.** The Soroban contracts and the EVM bridge are
-> functional and covered by automated tests, but **no external security audit
-> has been performed**. There is no mainnet deployment. **Do not deposit real
-> assets.**
+> **Status: testnet, pre-audit.** The Soroban lending contracts are deployed on
+> Stellar Testnet and covered by automated tests. The **EVM bridge and attester
+> set are not deployed**, so wrap/unwrap are disabled in the frontend. **No
+> external security audit has been performed.** There is no mainnet deployment.
+> **Do not deposit real assets.**
+
+> **Source/deployment parity:** the contracts deployed on 2026-11-04 were built
+> with `soroban-sdk 27.0.6`; the current source tree pins `soroban-sdk 29.0.1`.
+> A 2026-12-12 verification pass found **0/6 local WASM hashes match** the
+> deployed code. The deployed contracts still run the older code until they are
+> redeployed. See [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
 
 ## Repositories
 
-| Repository                                                                       | Responsibility                                                      |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| [DeFi-Lending-StellarPay](https://github.com/Zulu089017/DeFi-Lending-StellarPay) | Organisation entry point: overview, links, integration, migration   |
-| [StellarPay-Contracts](https://github.com/ZuLu0890/StellarPay-Contracts)         | Soroban (Rust) + Solidity contracts, deploy scripts, deployment log |
-| [StellarPay-Backend](https://github.com/ZuLu0890/StellarPay-Backend)             | API, bridge middleware, relayer, indexer, database                  |
-| [StellarPay-SDK](https://github.com/ZuLu0890/StellarPay-SDK)                     | `@stellarpay/sdk` TypeScript client                                 |
-| [StellarPay-Frontend](https://github.com/ZuLu0890/StellarPay-Frontend)           | Next.js dashboard and wallet flows                                  |
+| Repository                                                                           | Responsibility                                                      |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| [DeFi-Lending-StellarPay](https://github.com/Zulu089017/DeFi-Lending-StellarPay)     | Original monorepo, kept as a migration reference                    |
+| [StellarPay-Contracts](https://github.com/Zulu089017/StellarPay-Contracts)           | Soroban (Rust) + Solidity contracts, deploy scripts, deployment log |
+| [StellarPay-Backend](https://github.com/Zulu089017/StellarPay-Backend)               | API, bridge middleware, relayer, indexer, database                  |
+| [StellarPay-SDK](https://github.com/Zulu089017/StellarPay-SDK)                       | `@stellarpay/sdk` TypeScript client                                 |
+| [StellarPay-Frontend](https://github.com/Zulu089017/StellarPay-Frontend)             | Next.js dashboard and wallet flows                                  |
+| [StellarPay-Infrastructure](https://github.com/Zulu089017/StellarPay-Infrastructure) | Docker, Kubernetes, Terraform placeholder, monitoring, CI           |
 
 See [`repositories.md`](repositories.md) for what each one owns, what it
-consumes and how the four communicate.
+consumes and how they communicate.
 
 ## Guides
 

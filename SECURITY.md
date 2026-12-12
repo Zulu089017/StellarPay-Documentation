@@ -4,14 +4,13 @@
 
 ## Audit plan
 
-Target: **Q1 2027** — **Trail of Bits** (primary) / **Halborn** (backup), funded
-by the SCF Wave 8 grant ($140k of the $200k ask). Scope (line counts measured
-from the tree on 2026-10-20): **8 Soroban contracts** (~6,200 lines of Rust,
-including the in-file `#[cfg(test)]` modules), `Bridge.sol` + `WrappedToken.sol`
-(~415 lines of Solidity), bridge middleware (~1,600 lines of TypeScript),
-relayer (~190 lines of TypeScript), API + indexer + SDK. Outreach 2026-08-15;
-quote/LOI expected by **2026-09-15** (replace with signed quote). Pre-audit
-checklist: [`docs/audit-checklist.md`](audit-checklist.md).
+Target: **Q1 2027**, subject to SCF Wave 8 funding. **No audit firm has been
+engaged and no quote or letter of intent has been received**; this section is a
+plan, not an engagement. Scope (line counts measured from the tree on
+2026-10-20): the Soroban contracts (~6,200 lines of Rust, including in-file
+`#[cfg(test)]` modules), `Bridge.sol` + `WrappedToken.sol` (~415 lines of
+Solidity), bridge middleware, relayer, API + indexer + SDK. Pre-audit checklist:
+[`audit-checklist.md`](audit-checklist.md).
 
 > No audit engagement has been signed. Nothing in this repository should be read
 > as an audit result.
@@ -23,7 +22,7 @@ details.
 
 **Preferred channel — GitHub private vulnerability reporting:**
 
-<https://github.com/Zulu089017/DeFi-Lending-StellarPay/security/advisories/new>
+<https://github.com/Zulu089017/StellarPay-Documentation/security/advisories/new>
 
 **Alternative — email `security@spg.xyz`.** Note that `spg.xyz` is _not_ a
 domain this project currently controls (it resolves to an unrelated third-party

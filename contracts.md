@@ -2,7 +2,7 @@
 
 ## Soroban Contracts (Rust)
 
-### Lending Pool (`contracts/lending/soroban`)
+### Lending Pool (`lending/soroban` in StellarPay-Contracts)
 
 The core lending protocol contract.
 
@@ -45,7 +45,7 @@ struct AssetConfig {
 }
 ```
 
-### Lending Controller (`contracts/lending/controller`)
+### Lending Controller (`lending/controller` in StellarPay-Contracts)
 
 Top-level user entry point: routes supply/borrow/repay/withdraw to the pool and
 vault, enforces oracle-priced LTV on borrow **and** withdrawal, and handles
@@ -85,19 +85,20 @@ collateral is deliberately conservative (stricter, never more permissive).
 invocation — `require_auth()` panics for any listed admin that did not sign, so
 partial approval cannot be forged.
 
-### Collateral Vault (`contracts/collateral/soroban`)
+### Collateral Vault (`collateral/soroban` in StellarPay-Contracts)
 
 Tracks locked collateral per user per asset.
 
-### Oracle (`contracts/oracle/soroban`)
+### Oracle (`oracle/soroban` in StellarPay-Contracts)
 
-Price feed contract (`contracts/oracle/soroban`). Implements a `Reflector`-style
-on-chain price feed adapter with publisher allow-list, median-of-≥2 aggregation
-and heartbeat staleness checks. **Not** a Chainlink feed integration, and
-**not** a Stellar Reflect feed integration; both are described only as intended
-integration points, with Chainlink on the roadmap as a planned item.
+Price feed contract (`oracle/soroban` in StellarPay-Contracts). Implements a
+`Reflector`-style on-chain price feed adapter with publisher allow-list,
+median-of-≥2 aggregation and heartbeat staleness checks. **Not** a Chainlink
+feed integration, and **not** a Stellar Reflect feed integration; both are
+described only as intended integration points, with Chainlink on the roadmap as
+a planned item.
 
-### Liquidation Engine (`contracts/liquidation/soroban`)
+### Liquidation Engine (`liquidation/soroban` in StellarPay-Contracts)
 
 Permissionless liquidation contract.
 
@@ -114,11 +115,11 @@ struct LiquidationConfig {
 }
 ```
 
-### Governance (`contracts/governance/soroban`)
+### Governance (`governance/soroban` in StellarPay-Contracts)
 
 On-chain governance for protocol parameters.
 
-### Rewards (`contracts/rewards/soroban`)
+### Rewards (`rewards/soroban` in StellarPay-Contracts)
 
 Rewards distribution contract (stub — to be implemented).
 
@@ -126,7 +127,7 @@ Rewards distribution contract (stub — to be implemented).
 
 ## EVM Contracts (Solidity)
 
-### Bridge.sol (`contracts/lending/evm/Bridge.sol`)
+### Bridge.sol (`lending/evm/Bridge.sol` in StellarPay-Contracts)
 
 Upgradeable bridge contract for EVM chains.
 
@@ -145,7 +146,7 @@ Upgradeable bridge contract for EVM chains.
 - ReentrancyGuard (OpenZeppelin 5.x)
 - Ownable with two-step transfer
 
-### WrappedToken.sol (`contracts/treasury/evm/WrappedToken.sol`)
+### WrappedToken.sol (`lending/evm/WrappedToken.sol` in StellarPay-Contracts)
 
 ERC-20 token contract representing wrapped assets on EVM chains.
 
@@ -153,20 +154,23 @@ ERC-20 token contract representing wrapped assets on EVM chains.
 
 ## Testing
 
-All contracts have comprehensive test suites:
+All contracts have test suites; `cargo test --workspace --locked` runs **132**
+Rust tests (unit, invariant, property and cross-contract integration), and the
+EVM bridge has **17** Hardhat tests:
 
-- **Lending pool**: 18 tests covering supply, borrow, repay, withdraw, health
-  factor invariants
-- **Liquidation**: 9 tests covering bonus calculation, close factor, edge cases
-- **Governance**: propose/vote/execute flow
+- **Lending pool**: supply, borrow, repay, withdraw, health-factor invariants
+- **Liquidation**: bonus calculation, close factor, oracle-priced thresholds,
+  solvent/insolvent regressions
+- **Controller**: admin quorum, wrap attestation, pause, replay protection
+- **Governance/rewards**: propose/vote/execute and distribution flows
 - **EVM Bridge**: lock, release, threshold, pause, EIP-712 domain separation
 
-Run tests:
+Run tests from the StellarPay-Contracts checkout:
 
 ```bash
 # Soroban contracts
-cd contracts && cargo test --workspace
+cargo test --workspace --locked
 
 # EVM contracts
-cd contracts && npx hardhat test
+npx hardhat test
 ```

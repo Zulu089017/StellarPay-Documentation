@@ -2,10 +2,15 @@
 
 ## System Overview
 
-StellarPay is a cross-chain lending protocol built on Stellar's Soroban smart
-contract platform. The system consists of **on-chain contracts** (Soroban +
-EVM), **off-chain services** (bridge, relayer, indexer, API), an **SDK**, and a
-**Next.js dashboard**.
+StellarPay is a lending protocol built on Stellar's Soroban smart contract
+platform. The system consists of **on-chain contracts** (Soroban + an EVM
+`Bridge.sol`), **off-chain services** (bridge, relayer, indexer, API), an
+**SDK**, and a **Next.js dashboard**.
+
+> **Deployment status:** the Soroban contracts are on Stellar Testnet. The EVM
+> bridge and attester set are **not deployed**, so the cross-chain flows below
+> are design only until that deployment happens. The deployed Soroban WASM also
+> predates the current source; see [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -27,7 +32,7 @@ EVM), **off-chain services** (bridge, relayer, indexer, API), an **SDK**, and a
 ┌───────┴─────────────┴─────────────┴─────────────────┴──────────┐
 │                       DATA LAYER                                │
 │  ┌──────────────────┐  ┌──────────┐  ┌──────────────────────┐  │
-│  │    Postgres      │  │  Redis   │  │  Horizon / EVM RPC   │  │
+│  │    Postgres      │  │  Redis   │  │ Soroban / EVM RPC    │  │
 │  └──────────────────┘  └──────────┘  └──────────────────────┘  │
 └─────────────────────────────────────────────────────────────────┘
         │
@@ -39,10 +44,12 @@ EVM), **off-chain services** (bridge, relayer, indexer, API), an **SDK**, and a
 │  └──────────┘ └──────────┘ └──────────┘ └──────────────────┘   │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐   │
 │  │Governance│ │ Rewards  │ │ Treasury │ │EVM Bridge (EVM)  │   │
-Note: the Solana watcher scaffold (`services/payment/src/chains/solana.ts`) is not a working bridge; Solana is planned.
 │  └──────────┘ └──────────┘ └──────────┘ └──────────────────┘   │
 └─────────────────────────────────────────────────────────────────┘
 ```
+
+Note: the Solana watcher scaffold (`services/payment/src/chains/solana.ts`) is
+not a working bridge; Solana is planned.
 
 ## Cross-Chain Flow
 
@@ -55,28 +62,31 @@ Note: the Solana watcher scaffold (`services/payment/src/chains/solana.ts`) is n
 4. Attesters sign the canonical payload (sha256 → ed25519)
 5. Relayer submits mint tx to Soroban lending_controller
 6. Controller verifies attestations → mints wrapped asset
-7. Indexer picks up Horizon event → API pushes via WebSocket
+7. Indexer reads the Soroban event stream → API pushes via WebSocket
 ```
 
-### Unwrap (Stellar → EVM) — **not wired yet** (Issue #71)
+### Unwrap (Stellar → EVM)
 
-The unwrap → release path is implemented in the code
-(`lending_controller.unwrap`, `services/payment` unwrap watcher and EIP-712
-release submitter) and unit-tested, but it has **not been wired end to end**
-(Issue #71). The flow below is the intended design once wired:
+The unwrap → release path is implemented and wired (`lending_controller.unwrap`,
+the `services/payment` unwrap watcher, EIP-712 release signing and
+`EvmReleaser`), and unit-tested (Issue #71 closed 2026-11-06). It is **disabled
+unless** `ETHEREUM_/POLYGON_RELEASE_TOKEN`, the relayer key and
+`EVM_ATTESTER_KEYS` are configured, and it has **never been exercised against a
+live EVM Bridge** because no Bridge is deployed.
 
 ```
 1. User calls lending_controller.unwrap()
 2. Controller burns wrapped asset, emits Unwrapped event
 3. Bridge middleware watches Unwrapped events
 4. Attesters sign EIP-712 Release typed data
-5. Relayer submits Bridge.release() on EVM chain
+5. EvmReleaser submits Bridge.release() on the source chain
 6. EVM chain releases original tokens to user
 ```
 
-Until wired, a Stellar unwrap burns the wrapped asset but does **not** release
-on EVM. Solana is **not** a source chain today — the Solana watcher is a
-scaffold, not a working bridge; wrapping is from Ethereum and Polygon only.
+With the release path disabled (the default today), a Stellar unwrap burns the
+wrapped asset but does **not** release on EVM. Solana is **not** a source chain
+today — the Solana watcher is a scaffold, not a working bridge; wrapping is from
+Ethereum and Polygon only.
 
 ## Contract Architecture
 
@@ -111,24 +121,25 @@ close_factor = 50% max per tx
 
 ### Bridge Middleware (services/payment)
 
-Event-driven poller that is **lock-and-mint only today**:
+Event-driven poller:
 
 1. Watches EVM Locked/Burned events (not Solana — the Solana watcher is a
    scaffold, not a working bridge; Solana is planned).
 2. Collects Ed25519 attestation signatures
-3. Submits mint transactions to Soroban for wraps; the unwrap `Bridge.release`
-   pipeline exists and is unit-tested but is **not wired end to end** (Issue
-   #71), so a Stellar unwrap does not yet release tokens on EVM.
+3. Submits mint transactions to Soroban for wraps; for unwraps it enqueues an
+   EIP-712 release and `EvmReleaser` submits `Bridge.release`. The release leg
+   is wired (Issue #71 closed) but gated by EVM config and has never run against
+   a deployed EVM Bridge.
 4. Exposes `/health` endpoint for K8s probes
 
 ### Indexer (services/indexer)
 
-Streams Horizon ledgers + EVM logs → Postgres:
+Reads Soroban contract events + EVM logs → Postgres:
 
-1. Subscribes to Horizon `ledgers` stream
-2. Parses Soroban contract events
+1. Polls Soroban RPC `getEvents` for configured contract IDs (cursor persisted)
+2. Decodes and normalizes lending, wrap and unwrap events
 3. Upserts into normalized Postgres tables
-4. Serves queryable API for dashboard/SDK
+4. Exposes metrics (`/metrics`, `/health`); the API reads the same database
 
 ### Relayer (services/cron)
 

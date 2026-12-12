@@ -1,17 +1,18 @@
 # Polyrepo split
 
-StellarPay is five independent repositories under the
+StellarPay is six independent repositories under the
 [Zulu089017](https://github.com/Zulu089017) account. The original monorepo,
 [DeFi-Lending-StellarPay](https://github.com/Zulu089017/DeFi-Lending-StellarPay),
-stays as the organisation entry point and keeps the migration report.
+is kept as a migration reference and is not deleted or archived.
 
-| Repository                 | Contents                                                                  |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `StellarPay-Frontend`      | Next.js app (`app/`, `components/`, `lib/`, `public/`, `tests/`)          |
-| `StellarPay-Backend`       | `apps/api` + `services/{payment,cron,indexer,notification,analytics}`     |
-| `StellarPay-Contracts`     | Soroban workspace, `Bridge.sol`, scripts, `deployments/`, `verification/` |
-| `StellarPay-SDK`           | `@stellarpay/sdk` source, tests, manifest                                 |
-| `StellarPay-Documentation` | This repository: all docs, deployment records, guides                     |
+| Repository                  | Contents                                                                  |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `StellarPay-Frontend`       | Next.js app (`app/`, `components/`, `lib/`, `public/`, `tests/`)          |
+| `StellarPay-Backend`        | `apps/api` + `services/{payment,cron,indexer,notification,analytics}`     |
+| `StellarPay-Contracts`      | Soroban workspace, `Bridge.sol`, scripts, `deployments/`, `verification/` |
+| `StellarPay-SDK`            | `@stellarpay/sdk` source, tests, manifest                                 |
+| `StellarPay-Documentation`  | This repository: all docs, deployment records, guides                     |
+| `StellarPay-Infrastructure` | Docker Compose, Kubernetes, monitoring, Terraform placeholder, CI         |
 
 ## What replaced the workspace tooling
 

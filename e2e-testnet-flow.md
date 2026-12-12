@@ -74,7 +74,8 @@ Verify `wTKN` appears in the destination wallet balance (Stellar Expert).
 
 Call `lending_controller.supply_collateral(asset, amount)`. This cross-calls
 `lending_pool.supply` + `collateral_vault.deposit` (C-8). Verify the dashboard
-collateral value updates in real time (Horizon stream).
+collateral value updates in real time (indexer → Postgres → API WebSocket
+stream; Horizon is used only for account/transaction lookups).
 
 ### Step 5 — Borrow (LTV enforced)
 

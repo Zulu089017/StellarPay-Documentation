@@ -21,7 +21,7 @@ request/response pairs).
   · relayer · indexer · api · sdk · frontend · infra)
 - Network: (testnet / local / CI)
 - Tool versions:
-  - Node / pnpm:
+  - Node / npm:
   - Rust (`rustc --version`):
   - Commit (`git rev-parse --short HEAD`):
 

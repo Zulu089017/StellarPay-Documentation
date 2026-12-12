@@ -30,20 +30,19 @@ an area an auditor should look at.
 
 **Component**
 
-- [ ] contracts/lending
-- [ ] contracts/controller
-- [ ] contracts/collateral
-- [ ] contracts/oracle
-- [ ] contracts/liquidation
-- [ ] contracts/treasury
-- [ ] contracts/evm (`Bridge.sol`)
-- [ ] bridge (`services/payment`)
-- [ ] relayer (`services/cron`)
-- [ ] indexer (`services/indexer`)
-- [ ] api (`apps/api`)
-- [ ] sdk (`packages/sdk`)
-- [ ] frontend (`apps/web`)
-- [ ] infra / deployment
+- [ ] Contracts: `lending/soroban` or `lending/controller`
+- [ ] Contracts: `collateral/soroban`
+- [ ] Contracts: `oracle/soroban`
+- [ ] Contracts: `liquidation/soroban`
+- [ ] Contracts: `treasury/soroban`
+- [ ] Contracts: `lending/evm` (`Bridge.sol`)
+- [ ] Backend: bridge (`services/payment`)
+- [ ] Backend: relayer (`services/cron`)
+- [ ] Backend: indexer (`services/indexer`)
+- [ ] Backend: api (`apps/api`)
+- [ ] SDK (`StellarPay-SDK`)
+- [ ] Frontend (`StellarPay-Frontend`)
+- [ ] Infrastructure / deployment
 
 **What should be true** (the invariant or property that ought to hold):
 
