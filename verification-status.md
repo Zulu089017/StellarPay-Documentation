@@ -48,7 +48,7 @@ Linux container (x86_64), Docker available, Stellar Testnet read-only access.
 | Infrastructure | `npm run format:check`                                                       | ✅ clean                                                                                 |
 | Infrastructure | `docker compose config` (both files)                                         | ✅ both Compose files interpolate                                                        |
 | Infrastructure | `npm audit --audit-level=high`                                               | ✅ exit 0                                                                                |
-| Documentation  | `npm run check:links`                                                        | ✅ 161 links in 46 files, 0 problems                                                     |
+| Documentation  | `npm run check:links`                                                        | ✅ 165 links in 46 files, 0 problems                                                     |
 | Documentation  | `npm run format:check`                                                       | ✅ clean                                                                                 |
 
 ### Repository hardening added in source (2026-12-13)

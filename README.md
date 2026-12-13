@@ -12,7 +12,8 @@ StellarPay cross-chain lending protocol.
 > Stellar Testnet and covered by automated tests. The **EVM bridge and attester
 > set are not deployed**, so wrap/unwrap are disabled in the frontend. **No
 > external security audit has been performed.** There is no mainnet deployment.
-> **Do not deposit real assets.**
+> **Do not deposit real assets.** No hosted demo, API or dashboard exists: every
+> component runs locally or on infrastructure you control.
 
 > **Source/deployment parity:** the contracts deployed on 2026-11-04 were built
 > with `soroban-sdk 27.0.6`; the current source tree pins `soroban-sdk 29.0.1`.
@@ -78,7 +79,23 @@ npm run format:check     # prettier
 ```
 
 No external tooling is needed: the link checker is
-[`scripts/check-links.mjs`](scripts/check-links.mjs).
+[`scripts/check-links.mjs`](scripts/check-links.mjs). Both checks are configured
+in CI; a `npm audit --audit-level=high` gate was added on 2026-12-13.
+
+## Security and CI
+
+- Dependabot and CodeQL configurations are committed across the source
+  repositories; the first GitHub Actions run is still pending.
+- The audit gates in Contracts, SDK and this repository fail on high/critical
+  npm advisories. Current state: 0 high/critical in every `npm audit`;
+  `cargo audit` has not been run because the tool is unavailable (see
+  [`verification-status.md`](verification-status.md)).
+- Report vulnerabilities through [`SECURITY.md`](SECURITY.md), not public
+  issues. Community participation follows
+  [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+- Branch protection, secret scanning, push protection and private vulnerability
+  reporting still require an authorized GitHub session;
+  [`release-checklist.md`](release-checklist.md) Gate 5 lists the steps.
 
 ## Contributing
 
