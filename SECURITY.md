@@ -55,10 +55,11 @@ services, SDK, dashboards. Paid in wTKN.
 ## Known risks (from `docs/invariants.md`)
 
 All contract invariants (L, Q, C, O, V, W, B) have executing tests. Cross-system
-invariants X-1…X-4 now have executable predicate tests, and the `unwrap` →
-`Bridge.release` pipeline is implemented with state-machine tests. Two gaps
-remain and are audit priorities: **no live reconciliation job** feeds X-1…X-4
-from chain + database, and the release pipeline has **not been run against a
+invariants X-1…X-4 have executable predicate tests in the indexer reconciler,
+and the `unwrap` → `Bridge.release` pipeline is implemented with state-machine
+tests. Two gaps remain and are audit priorities: the reconciler has **not run
+against a populated live cross-chain deployment**, so X-1…X-4 currently pass on
+empty or sparse state, and the release pipeline has **not been run against a
 deployed EVM `Bridge`** (none exists yet).
 
 The exact status of every check in this repository — including the checks that

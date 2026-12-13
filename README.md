@@ -45,6 +45,7 @@ consumes and how they communicate.
 | [`sdk.md`](sdk.md)                                 | SDK reference                                       |
 | [`deployment.md`](deployment.md)                   | Deployment runbook                                  |
 | [`e2e-testnet-flow.md`](e2e-testnet-flow.md)       | Manual testnet walkthrough                          |
+| [`release-checklist.md`](release-checklist.md)     | Deployment, bridge, hosting, audit and CI gates     |
 | [`security.md`](security.md)                       | Threat model and open gaps                          |
 | [`risk.md`](risk.md)                               | Oracle bounds, bad debt, circuit breakers           |
 | [`rate-model.md`](rate-model.md)                   | Interest-rate curve                                 |

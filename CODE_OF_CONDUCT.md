@@ -59,7 +59,7 @@ Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement by:
 
 - opening a **confidential report** through GitHub:
-  <https://github.com/Zulu089017/DeFi-Lending-StellarPay/security/advisories/new>,
+  <https://github.com/Zulu089017/StellarPay-Documentation/security/advisories/new>,
   or
 - contacting the maintainer directly through their GitHub profile:
   <https://github.com/Zulu089017>.

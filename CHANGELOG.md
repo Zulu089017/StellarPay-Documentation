@@ -16,7 +16,7 @@ and this project adheres to
   high/critical advisories in all three repositories.
 - **SDK 0.3.0.** Explicit `supplyLiquidity`, `withdrawLiquidity`,
   `supplyCollateral` and `withdrawCollateral` methods (with deprecated
-  `supply`/`withdraw` aliases), manifest-based RPC/network defaults, and 25
+  `supply`/`withdraw` aliases), manifest-based RPC/network defaults, and 27
   tests. Still distributed as a vendored tarball, not published to npm.
 - **Bridge release safety.** The EVM release path treats the zero placeholder
   bridge/token address as unconfigured and stays disabled; tests cover threshold
@@ -27,6 +27,12 @@ and this project adheres to
   `scripts/check-source-build.mjs` (8 artifacts), wired into CI, plus a manual
   parity workflow. Deployed WASM remains 27.0.6 and does not match the source;
   parity is not claimed.
+- **Repository hardening.** Added Dependabot for every repository, CodeQL for
+  Backend/SDK/Contracts, blocking SDK and Documentation audits, `SECURITY.md`
+  and `CODE_OF_CONDUCT.md` in every repository, expanded Prometheus alerts for
+  availability, reconciliation, bridge releases and API latency, and a
+  [`release-checklist.md`](release-checklist.md) covering redeploy, bridge,
+  hosting, audit and branch-protection gates.
 
 ### Security
 

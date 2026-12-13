@@ -98,6 +98,33 @@ Every process also exports Node.js runtime metrics under the `spg_node_` prefix
 Alerting rules ship in `monitoring/prometheus/alerts.yml` (mirrored into the k8s
 ConfigMap in `kubernetes/08-monitoring.yaml`).
 
+### Shipped alert rules
+
+| Alert                       | Severity | Condition                                                |
+| --------------------------- | -------- | -------------------------------------------------------- |
+| `ServiceDown`               | critical | Any `spg-*` scrape target is down for 2 minutes          |
+| `BridgeMintsStalled`        | critical | A non-empty mint queue has no completions for 5 minutes  |
+| `BridgeAttestationErrors`   | critical | Any attester signing error in 5 minutes                  |
+| `BridgeQuorumFailures`      | critical | A mint cannot collect the threshold signatures           |
+| `BridgeMintFailureSpike`    | warning  | More than 3 failed mint submissions in 5 minutes         |
+| `BridgeEventLag`            | warning  | No source-chain event observed for more than 120 seconds |
+| `BridgeQueueBacklog`        | warning  | Mint queue above 25 for 10 minutes                       |
+| `BridgePendingReleases`     | warning  | An unwrap waits for an EVM release for 30 minutes        |
+| `BridgeReleaseFailures`     | warning  | Any failed EVM release in 10 minutes                     |
+| `RelayerSubmissionsStalled` | warning  | A non-empty relayer queue submits nothing for 10 minutes |
+| `RelayerFailureSpike`       | warning  | More than 3 relayer failures in 5 minutes                |
+| `RelayerQueueBacklog`       | warning  | More than 100 queued jobs for 10 minutes                 |
+| `IndexerLag`                | warning  | EVM indexer more than 60 blocks behind for 5 minutes     |
+| `IndexerErrors`             | warning  | Any indexer poll/parse error in 5 minutes                |
+| `ReconcileMismatch`         | critical | Any X-1…X-4 reconciliation mismatch                      |
+| `Api5xxRate`                | warning  | API 5xx rate above 5% for 5 minutes                      |
+| `ApiLatencyP95`             | warning  | API p95 latency above 500 ms for 10 minutes              |
+| `ApiRateLimitSpike`         | warning  | More than 100 rate-limited requests in 5 minutes         |
+
+The `ServiceDown` and `ReconcileMismatch` rules are the two that should page
+first: one means a service is unavailable, the other means backing or causality
+may be broken.
+
 ## Rate limiting
 
 The public API rate limiter (`apps/api/src/middleware/rate-limiter.ts`):

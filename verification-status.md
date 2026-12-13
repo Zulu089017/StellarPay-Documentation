@@ -26,7 +26,8 @@ Linux container (x86_64), Docker available, Stellar Testnet read-only access.
 | Contracts      | `cargo fmt --all -- --check`                                                 | ✅ exit 0                                                                                |
 | Contracts      | `cargo build --workspace --locked --target wasm32v1-none --release`          | ✅ 8 WASM artifacts (with `SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1`)         |
 | Contracts      | `node scripts/check-source-build.mjs`                                        | ✅ 8/8 local WASM hashes match `verification/source-build.json`                          |
-| Contracts      | `npx hardhat test`                                                           | ✅ **17 passing**                                                                        |
+| Contracts      | `npx hardhat test`                                                           | ✅ **17 passing** after dependency overrides                                             |
+| Contracts      | `npm audit --audit-level=high`                                               | ✅ exit 0 — **0 high/critical**, 19 moderate (Hardhat dev toolchain)                     |
 | Contracts      | `node scripts/verify-deployments.mjs --wasm-dir …`                           | ⚠️ 7/7 IDs resolve; **0/6 WASM hashes match** (parity not claimed)                       |
 | Backend        | `npm run typecheck`                                                          | ✅ all workspaces                                                                        |
 | Backend        | `npm run lint`                                                               | ✅ 0 errors, 0 warnings                                                                  |
@@ -43,12 +44,31 @@ Linux container (x86_64), Docker available, Stellar Testnet read-only access.
 | Frontend       | `npm test`                                                                   | ✅ **28 tests** (Vitest 5 / Vite 8)                                                      |
 | Frontend       | `npm run build`                                                              | ✅ Next.js 16.5.1, 8 routes prerendered                                                  |
 | Frontend       | `npm audit --audit-level=high`                                               | ✅ **0 vulnerabilities**                                                                 |
-| Infrastructure | `npm run validate`                                                           | ✅ 19 YAML files, 34 documents, 3 JSON files, 0 problems                                 |
+| Infrastructure | `npm run validate`                                                           | ✅ 20 YAML files, 35 documents, 3 JSON files, 0 problems; alert copies match             |
 | Infrastructure | `npm run format:check`                                                       | ✅ clean                                                                                 |
 | Infrastructure | `docker compose config` (both files)                                         | ✅ both Compose files interpolate                                                        |
 | Infrastructure | `npm audit --audit-level=high`                                               | ✅ exit 0                                                                                |
-| Documentation  | `npm run check:links`                                                        | ✅ 150 links in 45 files, 0 problems                                                     |
+| Documentation  | `npm run check:links`                                                        | ✅ 161 links in 46 files, 0 problems                                                     |
 | Documentation  | `npm run format:check`                                                       | ✅ clean                                                                                 |
+
+### Repository hardening added in source (2026-12-13)
+
+These changes are committed in their repositories but **not yet active on
+GitHub** until pushed and enabled in repository settings:
+
+| Area              | Change                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| Dependency update | Dependabot config for all six repositories (npm, Cargo, Docker, GitHub Actions as applicable)                  |
+| Static analysis   | CodeQL for Backend, SDK and Contracts (Rust + TypeScript); Frontend already had it                             |
+| Audit gates       | SDK, Contracts EVM and Documentation audits now fail on high/critical instead of being advisory                |
+| Disclosure        | `SECURITY.md` and `CODE_OF_CONDUCT.md` added to every repository                                               |
+| Monitoring        | Availability, bridge quorum/release, relayer backlog, indexer/reconcile and API latency alerts added           |
+| Alert drift guard | `npm run validate` now fails if the Kubernetes alert ConfigMap differs from `monitoring/prometheus/alerts.yml` |
+| Release process   | [`release-checklist.md`](release-checklist.md) documents parity, bridge, hosting, audit and branch gates       |
+
+Branch protection, secret scanning, push protection, private vulnerability
+reporting and the first GitHub Actions run still require an authorized GitHub
+session; see [`release-checklist.md`](release-checklist.md) Gate 5.
 
 ### Contract test breakdown
 
@@ -89,6 +109,8 @@ workflow re-runs the comparison; no redeploy was performed.
 | Independent security audit                        | requires a third-party auditor; **none has been engaged** | see [`SECURITY.md`](SECURITY.md)                               |
 | Browser walkthrough with Freighter                | no browser/Freighter session in this container            | run `npm run dev` and connect Freighter on Testnet             |
 | Live 2-of-3 `wrap` with real attestations         | bridge is not deployed on Testnet                         | requires an EVM deployment and funded keys                     |
+| GitHub security settings                          | token was revoked after use; no settings were changed     | re-authenticate and apply `release-checklist.md` Gate 5        |
+| CodeQL / CI runs on GitHub                        | workflows added locally; GitHub Actions has not run them  | push, then confirm the first green run and required checks     |
 | Indexer/reconciler against live contract activity | requires Postgres and a populated event stream            | start the backend stack, index events, run the reconciler      |
 
 ### Dependency advisories (2026-12-13)
@@ -96,17 +118,19 @@ workflow re-runs the comparison; no redeploy was performed.
 Safe, non-breaking fixes were applied, and the suites were re-run after each
 change.
 
-| Repository | Result                                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Backend    | **0 high/critical.** 15 moderate in dev tooling (`testcontainers`, `jayson`/`stream-json`, ESLint). CI now fails on high/critical. |
-| SDK        | **0 high/critical.** 5 moderate in the Vitest/ESLint dev chain. `ws` under `ethers` forced to `^8.23.2` via `overrides`.           |
-| Frontend   | **0 vulnerabilities.** Next 16.5.1 / React 19.3.1; `ws` and `postcss` pinned via `overrides`.                                      |
-| Contracts  | `cargo audit` not run (tool unavailable).                                                                                          |
+| Repository | Result                                                                                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend    | **0 high/critical.** 15 moderate in dev tooling (`testcontainers`, `jayson`/`stream-json`, ESLint). CI now fails on high/critical.                                          |
+| SDK        | **0 high/critical.** 5 moderate in the Vitest/ESLint dev chain. `ws` under `ethers` forced to `^8.23.2` via `overrides`.                                                    |
+| Frontend   | **0 vulnerabilities.** Next 16.5.1 / React 19.3.1; `ws` and `postcss` pinned via `overrides`.                                                                               |
+| Contracts  | **0 high/critical** (npm). 19 moderate in the Hardhat dev toolchain; `ws`, `lodash`, `serialize-javascript` and `tmp` overridden. `cargo audit` not run (tool unavailable). |
 
 `ws` is overridden to a patched version under `ethers` in the Backend and SDK;
-the remaining moderate findings have no non-breaking fix and are not reachable
-from the runtime request path (they are build/test tooling or unused Solana
-watcher code). No high/critical advisory is knowingly left unaddressed.
+Contracts also overrides `ws`, `lodash`, `serialize-javascript` and `tmp` after
+`npm audit fix` removed the critical findings. The remaining moderate findings
+have no non-breaking fix and are not reachable from a deployed runtime path
+(they are build/test tooling or unused Solana watcher code). No high/critical
+advisory is knowingly left unaddressed.
 
 ## Summary of changes verified in source
 
@@ -148,6 +172,10 @@ watcher code). No high/critical advisory is knowingly left unaddressed.
     SDK and API fall back to the configured asset list.
 11. **Stellar SDK upgrade.** API, relayer, indexer, bridge and SDK use
     `@stellar/stellar-sdk` 16.x, which parses current Soroban RPC responses.
+12. **Repository hardening.** Dependabot, CodeQL, blocking audit gates,
+    `SECURITY.md`, `CODE_OF_CONDUCT.md`, expanded alerts and a release checklist
+    were added. Repository settings and the first GitHub Actions run are still
+    pending an authorized session.
 
 ## Critical remaining blockers
 
