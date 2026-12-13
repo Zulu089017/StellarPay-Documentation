@@ -18,6 +18,12 @@
 `pnpm`, Turborepo and the shared `packages/*` are **not** used by the polyrepo.
 Each repository has its own `package-lock.json` and scripts.
 
+**Lockfile policy:** every JavaScript repository commits exactly one
+`package-lock.json` at its root and CI installs with `npm ci`. Do not commit a
+`pnpm-lock.yaml`, and do not let CI fall back to `npm install` — that would make
+builds non-reproducible. Dependency upgrades that change the lockfile are
+accepted only with the full typecheck/lint/test/build run in the same change.
+
 ## Repository layout
 
 | Repository                  | Key paths                                                                                              |
@@ -101,7 +107,7 @@ npm ci && npm run build
 Each repository is tested independently:
 
 ```bash
-# Contracts: 132 Rust tests + Hardhat Bridge tests
+# Contracts: 123 Rust tests + Hardhat Bridge tests
 cd StellarPay-Contracts && cargo test --workspace --locked
 cd StellarPay-Contracts && npx hardhat test
 

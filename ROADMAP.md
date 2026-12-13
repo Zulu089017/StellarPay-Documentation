@@ -20,7 +20,7 @@ This is the tightly scoped deliverable for the initial grant:
       never run against a deployed EVM Bridge
 - [x] Off-chain indexer (Soroban RPC `getEvents` + EVM logs → Postgres)
 - [x] Public REST + WebSocket API
-- [x] TypeScript SDK (0.2.0, not published to npm)
+- [x] TypeScript SDK (0.3.0, not published to npm)
 - [x] Next.js dashboard
 - [x] Freighter wallet integration (Testnet)
 - [x] **Multi-attester signing** — 2-of-3 on-chain `BridgeSet` + off-chain

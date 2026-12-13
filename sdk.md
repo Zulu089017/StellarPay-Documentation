@@ -1,6 +1,6 @@
 # SDK Reference
 
-`@stellarpay/sdk` is the official TypeScript client. Current version: **0.2.0**,
+`@stellarpay/sdk` is the official TypeScript client. Current version: **0.3.0**,
 not published to npm (install from the packed tarball in the StellarPay-SDK
 repository or the frontend's `vendor/` directory).
 
@@ -57,7 +57,15 @@ call and returns the transaction hash and nonce.
 ## Lend / borrow
 
 ```ts
-await spg.supply("XLM", "1000000000"); // 100 XLM (7 decimals)
+// Lend to the pool (share-based; returns the shares minted)
+const { shares } = await spg.supplyLiquidity("XLM", "1000000000");
+// Redeem pool shares for the underlying asset (returns the amount received)
+const { amount } = await spg.withdrawLiquidity("XLM", shares);
+
+// Post / release collateral in the lending controller
+await spg.supplyCollateral("XLM", "1000000000");
+const { amount: released } = await spg.withdrawCollateral("XLM", "1000000000");
+
 await spg.borrow({
   collateralAsset: "XLM",
   collateralAmount: "1000000000",
@@ -65,8 +73,11 @@ await spg.borrow({
   borrowAmount: "50000000",
 });
 await spg.repay("USDC", "50000000");
-await spg.withdraw("XLM", "1000000000");
 ```
+
+`supply`/`withdraw` remain as deprecated aliases for `supplyCollateral` /
+`withdrawCollateral`, so existing callers keep working; new code should use the
+four explicit methods.
 
 ## Liquidate
 

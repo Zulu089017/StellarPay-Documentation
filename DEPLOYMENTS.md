@@ -8,7 +8,7 @@
 > **Current on-chain deployment:** 2026-11-04 (`v2`) **Previous deployment:**
 > 2026-08-09 (`v1`, superseded — preserved below)
 >
-> **Parity warning (2026-12-12):** the source tree now pins
+> **Parity warning (2026-12-13):** the source tree now pins
 > `soroban-sdk 29.0.1`, while the 2026-11-04 deployment was built with
 > `soroban-sdk 27.0.6`. A fresh local build produces different WASM hashes, so
 > **0/6 deployed contracts match the current source**. Redeploy before claiming
@@ -37,7 +37,7 @@ every contract ID is new and the 2026-08-09 deployment is untouched on-chain).
 `wrapped_asset` and `wrapped_usdc` are two instances of the **same** WASM, which
 is why 7 contracts share 6 distinct code hashes.
 
-### Source ↔ deployment parity: BROKEN (2026-12-12)
+### Source ↔ deployment parity: BROKEN (2026-12-13)
 
 The current source tree (`soroban-sdk = "=29.0.1"`, Rust 1.91.0, stellar-cli
 25.2.0) builds with `cargo` (see the toolchain note below), but the resulting
@@ -56,23 +56,27 @@ node scripts/verify-deployments.mjs --wasm-dir target/wasm32v1-none/release
 > shaking, which is acceptable for parity/hash checks but **not** for a
 > production deploy — use a compatible CLI + rustc pair before redeploying.
 
-Result (2026-12-12): all 7 contract IDs resolve on Testnet, but
+Result (2026-12-13): all 7 contract IDs resolve on Testnet, but
 
 ```
 WASM: 0/6 deployed contracts match the local build.
 Deployed code differs from this working tree — redeploy before claiming parity.
 ```
 
-Local build (2026-12-12) — **not deployed**:
+Local build (2026-12-13) — **not deployed**, recorded in
+`StellarPay-Contracts/verification/source-build.json` and checked by
+`scripts/check-source-build.mjs`:
 
 | Contract             | sha256                                                             | Size     |
 | -------------------- | ------------------------------------------------------------------ | -------- |
-| `wrapped_asset`      | `28297b4150a935c93eb88efe04262d072e48c94fdc81a736b8edf4178a4f875d` | 6,134 B  |
-| `oracle`             | `cfe1ec92cb8e6a9e4856e8d9139903bcc5d946cfeeae46a2c988e6b3e1234c2b` | 10,840 B |
-| `collateral_vault`   | `9db561825bb254b0ab746e8f62d7eda52c26e66cf12bd1eec062abc727358195` | 6,110 B  |
-| `lending_pool`       | `f62eaabaf6133ca735b2789101bb3e490578d738ac057162561ddf7ce8b9e7e1` | 20,575 B |
-| `liquidation`        | `906dd4b2b2a0723536a23ab887a18b5e99963706e822d0d69643ad9587d48fd2` | 10,551 B |
-| `lending_controller` | `a03636217d0beee22c2b12e881c70f609feeaa1b6401ba7812128d362263e54d` | 22,405 B |
+| `collateral_vault`   | `7f147d5edb1f5484503cb680568fade0d610679f080696ddda96833a35b80b8f` | 21,293 B |
+| `governance`         | `6ac44478543e1d88acd7db9773b294ad5325be2c5ae3851d777a192036a1d5bb` | 23,890 B |
+| `lending_controller` | `89bc14aeb161ea22331d56bb06ec277dda2386fab8c1e0d3b47c3a79df3f5282` | 51,448 B |
+| `lending_pool`       | `b056f2a97dcdda2d2aca48b049298898b2ac07a68b86d77b68fe96029527ea60` | 53,778 B |
+| `liquidation`        | `640d6ac78a5a1416ef9bc4616409e4898f60d1a3633a37fa4ebf368dcb569081` | 22,098 B |
+| `oracle`             | `68fda27d649cd7267259a00876420f8b6a835621227eda7e5f57c5f07e57c242` | 26,676 B |
+| `rewards`            | `ed885c2360804337b23187032d0111e12a753e1d7403b3da02ee01f7f3411199` | 23,901 B |
+| `wrapped_asset`      | `95bb71455f0c50d67766ea9e540a1cbbd084387acc2f738f75084f39153ea119` | 18,695 B |
 
 Reasons the hashes differ:
 

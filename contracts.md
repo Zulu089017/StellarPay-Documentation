@@ -154,7 +154,7 @@ ERC-20 token contract representing wrapped assets on EVM chains.
 
 ## Testing
 
-All contracts have test suites; `cargo test --workspace --locked` runs **132**
+All contracts have test suites; `cargo test --workspace --locked` runs **123**
 Rust tests (unit, invariant, property and cross-contract integration), and the
 EVM bridge has **17** Hardhat tests:
 

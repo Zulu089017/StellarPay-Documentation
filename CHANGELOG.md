@@ -8,6 +8,26 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **Toolchain upgrades.** Frontend moved to Next.js 16.5.1 / React 19.3.1 /
+  Vitest 5 (0 audit vulnerabilities); Backend, SDK and Frontend test runners
+  moved to Vitest 5 with a patched `ws` override under `ethers`, leaving 0
+  high/critical advisories in all three repositories.
+- **SDK 0.3.0.** Explicit `supplyLiquidity`, `withdrawLiquidity`,
+  `supplyCollateral` and `withdrawCollateral` methods (with deprecated
+  `supply`/`withdraw` aliases), manifest-based RPC/network defaults, and 25
+  tests. Still distributed as a vendored tarball, not published to npm.
+- **Bridge release safety.** The EVM release path treats the zero placeholder
+  bridge/token address as unconfigured and stays disabled; tests cover threshold
+  gating and zero-address configs. No EVM bridge is deployed.
+- **Infrastructure.** Added HPAs for `api` and `web`, made audit and formatting
+  checks blocking in CI, and documented the required metrics-server.
+- **Contracts build evidence.** Added a reproducible source-build manifest and
+  `scripts/check-source-build.mjs` (8 artifacts), wired into CI, plus a manual
+  parity workflow. Deployed WASM remains 27.0.6 and does not match the source;
+  parity is not claimed.
+
 ### Security
 
 - **Oracle-priced liquidation (LIQ-RAW-UNITS / LIQ-NO-ORACLE).**
@@ -37,11 +57,11 @@ and this project adheres to
   over-repayment capping, healthy and LTV-breaching withdrawals,
   over-withdrawal, and the multisig positive/negative paths.
 
-> The contract fixes above were re-verified on 2026-12-12:
-> `cargo test --workspace --locked` passes 132 tests, and `cargo fmt --check` /
-> `clippy -D warnings` are clean. `npx hardhat test` passes 17 tests. The
-> deployed 2026-11-04 WASM still contains the old behaviour (parity 0/6);
-> redeployment is blocked on the admin key.
+> The contract fixes above were re-verified on 2026-12-13:
+> `cargo test --workspace --locked` passes 123 tests, and `cargo fmt --check` /
+> `clippy --all-targets -D warnings` are clean. `npx hardhat test` passes 17
+> tests. The deployed 2026-11-04 WASM still contains the old behaviour (parity
+> 0/6); redeployment is blocked on the admin key.
 
 - **Fixed `lending_pool` interest accrual never running.** `add_asset` did not
   seed the `LastAccrual` clock and `accrue_interest` treats a missing key as

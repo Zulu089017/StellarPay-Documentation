@@ -4,51 +4,60 @@
 > could not be executed and why. A green check here means the command was run
 > and its exit status was inspected — not that it was assumed.
 
-**Pass date:** 2026-12-12 **Environment:** Linux container (x86_64), Docker
-available, Stellar Testnet read-only access.
+**Pass date:** 2026-12-13 (supersedes the 2026-12-12 pass) **Environment:**
+Linux container (x86_64), Docker available, Stellar Testnet read-only access.
 
 ## Toolchain in this environment
 
-| Tool        | Version here     | Notes                                      |
-| ----------- | ---------------- | ------------------------------------------ |
-| Node.js     | v24.22.2         | npm 11.19.1                                |
-| Rust        | 1.91.0 (default) | `stable` toolchain is 1.100.1              |
-| stellar CLI | 25.2.0           | required by `soroban-sdk 29`               |
-| Docker      | 29.9.2           | daemon reachable; no cluster configured    |
-| kubectl     | not run          | no cluster credentials in this environment |
+| Tool        | Version here     | Notes                                                         |
+| ----------- | ---------------- | ------------------------------------------------------------- |
+| Node.js     | v24.22.2         | npm 11.19.1                                                   |
+| Rust        | 1.91.0 (default) | pinned by the Contracts CI                                    |
+| stellar CLI | 25.2.0           | present, but the release WASM build uses the env bypass below |
+| Docker      | 29.9.2           | daemon reachable; no cluster configured                       |
+| kubectl     | not run          | no cluster credentials in this environment                    |
 
-## Executed and passing (2026-12-12)
+## Executed and passing (2026-12-13)
 
-| Repository     | Command                                            | Result                                                                   |
-| -------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
-| Contracts      | `cargo test --workspace`                           | ✅ **132 passed, 0 failed** across 9 test binaries                       |
-| Contracts      | `cargo clippy --workspace -- -D warnings`          | ✅ exit 0                                                                |
-| Contracts      | `cargo fmt --all -- --check`                       | ✅ exit 0                                                                |
-| Contracts      | `stellar contract build` (stable 1.100.1)          | ✅ 6 WASM artifacts built                                                |
-| Contracts      | `npx hardhat test`                                 | ✅ **17 passing**                                                        |
-| Contracts      | `node scripts/verify-deployments.mjs --wasm-dir …` | ⚠️ 7/7 IDs resolve; **0/6 WASM hashes match** (parity broken)            |
-| Backend        | `npm run typecheck`                                | ✅ all workspaces                                                        |
-| Backend        | `npm run lint`                                     | ✅ 0 errors, 0 warnings                                                  |
-| Backend        | `npm test`                                         | ✅ **152 tests** (api 39, indexer 57, bridge 52, relayer 1, analytics 3) |
-| Backend        | `npm run build`                                    | ✅ all workspaces                                                        |
-| SDK            | `npm test`                                         | ✅ **18 tests**                                                          |
-| SDK            | `npm run build`, `npm pack`                        | ✅ `stellarpay-sdk-0.2.0.tgz` (10.8 kB)                                  |
-| Frontend       | `npm run typecheck`                                | ✅ exit 0                                                                |
-| Frontend       | `npm run lint`                                     | ✅ no ESLint warnings or errors                                          |
-| Frontend       | `npm test`                                         | ✅ **3 tests**                                                           |
-| Frontend       | `npm run build`                                    | ✅ 8 routes prerendered                                                  |
-| Infrastructure | `npm run validate`                                 | ✅ 18 YAML files, 32 documents, 3 JSON files, 0 problems                 |
-| Infrastructure | `npm run format:check`                             | ✅ clean                                                                 |
-| Infrastructure | `docker compose config`                            | ✅ both Compose files interpolate                                        |
-| Documentation  | `npm run check:links` / `npm run format:check`     | ✅ 150 links, 0 problems / formatting clean                              |
-| Backend        | `npm audit --omit=dev`                             | ⚠️ 4 high, 3 moderate — see dependency advisories below                  |
-| SDK            | `npm audit --omit=dev`                             | ⚠️ 2 high (ethers/ws) — axios and follow-redirects were fixed            |
-| Frontend       | `npm audit --omit=dev`                             | ⚠️ 1 critical (Next 14), 4 high — fix requires Next 16 + React 19        |
+| Repository     | Command                                                                      | Result                                                                                   |
+| -------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Contracts      | `cargo test --workspace --locked`                                            | ✅ **123 passed, 0 failed** across 9 test binaries                                       |
+| Contracts      | `cargo clippy --workspace --all-targets --locked -- -D warnings`             | ✅ exit 0                                                                                |
+| Contracts      | `cargo fmt --all -- --check`                                                 | ✅ exit 0                                                                                |
+| Contracts      | `cargo build --workspace --locked --target wasm32v1-none --release`          | ✅ 8 WASM artifacts (with `SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1`)         |
+| Contracts      | `node scripts/check-source-build.mjs`                                        | ✅ 8/8 local WASM hashes match `verification/source-build.json`                          |
+| Contracts      | `npx hardhat test`                                                           | ✅ **17 passing**                                                                        |
+| Contracts      | `node scripts/verify-deployments.mjs --wasm-dir …`                           | ⚠️ 7/7 IDs resolve; **0/6 WASM hashes match** (parity not claimed)                       |
+| Backend        | `npm run typecheck`                                                          | ✅ all workspaces                                                                        |
+| Backend        | `npm run lint`                                                               | ✅ 0 errors, 0 warnings                                                                  |
+| Backend        | `npm run format:check`                                                       | ✅ clean                                                                                 |
+| Backend        | `npm test`                                                                   | ✅ **165 tests** (api 39, indexer 57, bridge 56, notification 6, relayer 1, analytics 6) |
+| Backend        | `npm run build`                                                              | ✅ all workspaces                                                                        |
+| Backend        | `npm audit --audit-level=high`                                               | ✅ exit 0 — **0 high/critical**, 15 moderate                                             |
+| Backend        | `docker build -f docker/api.Dockerfile`                                      | ✅ image builds                                                                          |
+| SDK            | `npm test`                                                                   | ✅ **27 tests**                                                                          |
+| SDK            | `npm run typecheck && npm run lint && npm run format:check && npm run build` | ✅ all pass                                                                              |
+| SDK            | `npm pack`                                                                   | ✅ `stellarpay-sdk-0.3.0.tgz` (13.2 kB)                                                  |
+| SDK            | `npm audit --audit-level=high`                                               | ✅ exit 0 — **0 high/critical**, 5 moderate                                              |
+| Frontend       | `npm run typecheck && npm run lint && npm run format:check`                  | ✅ exit 0                                                                                |
+| Frontend       | `npm test`                                                                   | ✅ **28 tests** (Vitest 5 / Vite 8)                                                      |
+| Frontend       | `npm run build`                                                              | ✅ Next.js 16.5.1, 8 routes prerendered                                                  |
+| Frontend       | `npm audit --audit-level=high`                                               | ✅ **0 vulnerabilities**                                                                 |
+| Infrastructure | `npm run validate`                                                           | ✅ 19 YAML files, 34 documents, 3 JSON files, 0 problems                                 |
+| Infrastructure | `npm run format:check`                                                       | ✅ clean                                                                                 |
+| Infrastructure | `docker compose config` (both files)                                         | ✅ both Compose files interpolate                                                        |
+| Infrastructure | `npm audit --audit-level=high`                                               | ✅ exit 0                                                                                |
+| Documentation  | `npm run check:links`                                                        | ✅ 150 links in 45 files, 0 problems                                                     |
+| Documentation  | `npm run format:check`                                                       | ✅ clean                                                                                 |
 
 ### Contract test breakdown
 
-`cargo test --workspace` totals 132 tests. The liquidation crate includes the
-regression tests for the threshold fix (R-3, R-4, R-8, R-9).
+`cargo test --workspace --locked` totals **123** tests: `lending_controller` 32,
+integration 30, `liquidation` 18, `lending_pool` 16, `oracle` 9,
+`collateral_vault` 7, `wrapped_asset` 7, `rewards` 3, `governance` 1. The
+liquidation crate includes the threshold-fix regressions (R-3, R-4, R-8, R-9).
+Earlier documentation claimed 132; the executed count is 123 and this file now
+records the measured number.
 
 ### Source ↔ deployment parity
 
@@ -61,103 +70,101 @@ WASM: 0/6 deployed contracts match the local build.
 Deployed code differs from this working tree — redeploy before claiming parity.
 ```
 
-The liquidation threshold fix and the SDK 29 upgrade exist in source and pass
-tests, but they are **not live on Testnet**. No redeploy was performed; it needs
-the admin key and explicit authorization.
+Reproducible source-build hashes are recorded in
+`StellarPay-Contracts/verification/source-build.json` and checked in CI. They
+describe the **current source**, not the live deployment. A manual `parity.yml`
+workflow re-runs the comparison; no redeploy was performed.
 
 ## Not executed here — and exactly why
 
-| Check                                             | Blocker                                                      | How to run it                                                  |
-| ------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| Testnet contract redeploy                         | needs the 2026-11-04 admin secret key and authorization      | `contracts/scripts/deploy-testnet.mjs` with the admin key      |
-| Live supply/borrow/repay against current source   | deployed code is older; no redeploy performed                | redeploy, then `contracts/scripts/e2e-testnet.mjs`             |
-| `cargo audit` / RustSec advisory scan             | `cargo-audit` is not installed and was not added             | `cargo install cargo-audit && cargo audit`                     |
-| Slither static analysis                           | `slither-analyzer` not installed                             | `pipx install slither-analyzer && slither …`                   |
-| Full Docker Compose stack boot                    | images would need to be built; bridge requires attester keys | `npm run stack:up` after setting `ATTESTER_KEYS`               |
-| Kubernetes apply                                  | no cluster, no `KUBE_CONFIG`, placeholder ingress hosts      | provision a cluster and the Secrets listed in the infra README |
-| Hosted dashboard / API                            | no hosting account or DNS control; no deployment was made    | deploy the Frontend and Backend repositories                   |
-| Independent security audit                        | requires a third-party auditor; **none has been engaged**    | see [`SECURITY.md`](SECURITY.md)                               |
-| Browser walkthrough with Freighter                | no browser/freighter session in this container               | run `npm run dev` and connect Freighter on Testnet             |
-| Live 2-of-3 `wrap` with real attestations         | bridge is not deployed on Testnet                            | would require an EVM deployment and funded keys                |
-| Indexer/reconciler against live contract activity | requires Postgres and a populated event stream               | start the backend stack, index events, run the reconciler      |
+| Check                                             | Blocker                                                   | How to run it                                                  |
+| ------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
+| Testnet contract redeploy                         | needs the 2026-11-04 admin secret key and authorization   | `StellarPay-Contracts/scripts/deploy-testnet.mjs`              |
+| Live supply/borrow/repay against current source   | deployed code is older; no redeploy performed             | redeploy, then `scripts/e2e-testnet.mjs`                       |
+| `cargo audit` / RustSec advisory scan             | `cargo-audit` is not installed                            | `cargo install cargo-audit && cargo audit`                     |
+| Slither static analysis                           | `slither-analyzer` not installed                          | `pipx install slither-analyzer && slither …`                   |
+| Full Docker Compose stack boot                    | image builds work, but bridge needs attester keys         | `npm run stack:up` after setting `ATTESTER_KEYS`               |
+| Kubernetes apply                                  | no cluster, no `KUBE_CONFIG`, placeholder ingress hosts   | provision a cluster and the Secrets listed in the infra README |
+| Hosted dashboard / API                            | no hosting account or DNS control; no deployment was made | deploy the Frontend and Backend repositories                   |
+| Independent security audit                        | requires a third-party auditor; **none has been engaged** | see [`SECURITY.md`](SECURITY.md)                               |
+| Browser walkthrough with Freighter                | no browser/Freighter session in this container            | run `npm run dev` and connect Freighter on Testnet             |
+| Live 2-of-3 `wrap` with real attestations         | bridge is not deployed on Testnet                         | requires an EVM deployment and funded keys                     |
+| Indexer/reconciler against live contract activity | requires Postgres and a populated event stream            | start the backend stack, index events, run the reconciler      |
 
-### Dependency advisories (2026-12-12)
+### Dependency advisories (2026-12-13)
 
-`npm audit --omit=dev` was run in the Backend, SDK and Frontend repositories.
-Safe in-range fixes were applied where possible, then the full suites were
-re-run (results above).
+Safe, non-breaking fixes were applied, and the suites were re-run after each
+change.
 
-| Repository | Resolved in this pass                                                                                                                                     | Remaining (no non-breaking fix)                                                                                                                                        |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend    | zod 3 → 4.6.7 (high DoS advisory); `@stellar/stellar-sdk` 12 → 16.4.1 in the API and relayer (fixes live Soroban RPC parsing and removes the `toml` high) | 2 high: `ethers@6.17` pins `ws@8.21.0` (patched `ws` exists but ethers pins it exactly); 4 moderate in the unused Solana watcher's `jayson`/`stream-json`/`uuid` chain |
-| SDK        | axios, follow-redirects (high)                                                                                                                            | 2 high: `ethers`→`ws` (no patched ws available)                                                                                                                        |
-| Frontend   | —                                                                                                                                                         | 1 critical: Next 14 advisories (fix requires Next 16 + React 19); 4 high: `ethers`/`ws`, postcss under Next                                                            |
+| Repository | Result                                                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Backend    | **0 high/critical.** 15 moderate in dev tooling (`testcontainers`, `jayson`/`stream-json`, ESLint). CI now fails on high/critical. |
+| SDK        | **0 high/critical.** 5 moderate in the Vitest/ESLint dev chain. `ws` under `ethers` forced to `^8.23.2` via `overrides`.           |
+| Frontend   | **0 vulnerabilities.** Next 16.5.1 / React 19.3.1; `ws` and `postcss` pinned via `overrides`.                                      |
+| Contracts  | `cargo audit` not run (tool unavailable).                                                                                          |
 
-The Next.js upgrade is a framework major (React 19, async request APIs, lint
-changes) and was **not** attempted in this pass; the dashboard is not hosted, so
-there is no public attack surface today. `cargo audit` was not run because the
-tool is not installed.
+`ws` is overridden to a patched version under `ethers` in the Backend and SDK;
+the remaining moderate findings have no non-breaking fix and are not reachable
+from the runtime request path (they are build/test tooling or unused Solana
+watcher code). No high/critical advisory is knowingly left unaddressed.
 
 ## Summary of changes verified in source
 
-1. **Liquidation threshold fix.** Liquidation uses the vault's liquidation
-   threshold (`liq_threshold_bps`) rather than the borrow LTV, with config
-   validation and regression tests. **Deployed code predates this fix.**
-2. **Soroban SDK 29.0.1.** The workspace builds and tests against the pinned SDK
-   with the required stellar-cli. **Deployed WASM is older.**
-3. **Backend on-chain reads.** Positions, health factor, markets and stats are
-   read from Soroban contracts (oracle-priced, 1e7-scaled USD as seeded by the
-   deploy scripts) and return 502 on simulation failure instead of fabricated
-   data. New endpoints: `/v1/stats`, `/v1/liquidatable`, `/v1/history/:user`.
-4. **Frontend wiring.** Supply, borrow, withdraw, repay and liquidation submit
-   wallet-signed transactions through `@stellarpay/sdk` 0.2.0. Mock statistics,
-   testimonials, Solana support and bridge success paths were removed. The
-   bridge UI states that it is not deployed.
-5. **SDK 0.2.0.** Complete Soroban methods, wallet signer, tests and packaging.
-   Not published to npm.
-6. **Infrastructure.** Attester keys mounted from a Kubernetes Secret,
-   liveness/readiness probes, PodDisruptionBudgets for multi-replica services,
-   pinned image tags, Soroban RPC endpoint corrected.
-7. **Analytics.** The hardcoded TVL snapshot was removed; `/v1/stats` now
-   includes oracle-priced `supplyUsd`/`borrowUsd` per market, and the analytics
-   service derives TVL from that endpoint (3 tests).
-8. **Dependencies.** Zod was upgraded to 4.6.7 in all backend workspaces and
-   safe axios/follow-redirects fixes were applied in the SDK; suites re-ran.
-   Remaining major-version advisories are listed above.
+1. **Custody and accounting.** Lending pool pulls/pushes SAC tokens on
+   supply/withdraw/borrow/repay; collateral vault and liquidation move real
+   tokens; tests assert balance deltas, share math and double-withdraw
+   rejection. **Deployed code predates this; not live on Testnet.**
+2. **Soroban SDK 29.0.1.** The workspace builds and tests against the pinned
+   SDK. Release WASM builds reproducibly with the documented
+   `SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1` bypass; hashes are
+   recorded. **Deployed WASM is older (27.0.6).**
+3. **Liquidation/oracle hardening.** Liquidation prices debt and collateral via
+   the oracle, validates config bounds and covers boundary/bad-debt cases;
+   oracle rejects stale/zero/out-of-band prices. **Deployed code predates
+   this.**
+4. **Backend on-chain reads.** Positions, health factor, markets and stats are
+   read from Soroban (oracle-priced, 1e7-scaled USD); failures return 502
+   instead of fabricated data. Auth, rate limiting, idempotency and WebSocket
+   streaming are covered by 165 tests.
+5. **Bridge safety.** The EVM release path requires EIP-712 threshold
+   signatures, checks on-chain replay state, waits for confirmations, and stays
+   disabled unless bridge, token, relayer key and attestations are configured. A
+   zero placeholder bridge/token now explicitly keeps a chain disabled.
+6. **SDK 0.3.0.** Explicit `supplyLiquidity` / `withdrawLiquidity` /
+   `supplyCollateral` / `withdrawCollateral` methods alongside deprecated
+   aliases, manifest-based defaults, 27 tests, packaged tarball. Not published
+   to npm.
+7. **Frontend.** Next.js 16.5.1 / React 19.3.1, Vitest 5, 28 tests, 0 audit
+   vulnerabilities, vendored SDK 0.3.0, and a Docker build that forwards every
+   `NEXT_PUBLIC_*` value as a build arg (they are inlined at build time).
+8. **Infrastructure.** Probes, PodDisruptionBudgets and HPAs for the
+   multi-replica services, attester keys mounted from a Kubernetes Secret,
+   pinned image tags, Compose validation, and an audit gate. `terraform/`
+   remains an explicit placeholder.
 9. **Oracle USD units.** The deployed oracle is seeded with 1e7-scaled USD
-   prices (live probe: XLM `100000`, USDC `10000000`), so `value_of` returns
-   1e7-scaled USD. The backend divided by `1e14`, understating TVL/position USD
-   by 10^7; it now divides by `1e7`. Contract comments and test seeds were
-   aligned to the same convention; 132 Rust tests still pass.
-10. **`assets()` fallback.** The deployed pool predates the `assets()` view. The
-    SDK (`stellar.marketAssets`) and API (`STELLAR_MARKET_ASSETS`) fall back to
-    the configured list when the view is missing; previously every live market
-    read failed with `HostError: Error(WasmVm, MissingValue)`. Live SDK and API
-    reads now return on-chain markets.
-11. **Stellar SDK upgrade (API + relayer).** Both workspaces pinned
-    `@stellar/stellar-sdk` 12, which fails to parse current Soroban transaction
-    data (`TypeError: Bad union switch: 1`) against the testnet RPC. They now
-    use 16.4.1, matching the indexer/bridge/SDK; live `getProtocolStats()`
-    returns `tvlUsd: 70` instead of throwing. The deployed pool's corrupt
-    negative `total_borrow` (−39 USDC base units) is clamped to zero in the
-    reader.
+   prices; the backend divides by `1e7`. Contract comments and test seeds use
+   the same convention.
+10. **`assets()` fallback.** The deployed pool predates the `assets()` view; the
+    SDK and API fall back to the configured asset list.
+11. **Stellar SDK upgrade.** API, relayer, indexer, bridge and SDK use
+    `@stellar/stellar-sdk` 16.x, which parses current Soroban RPC responses.
 
 ## Critical remaining blockers
 
-| Blocker                                   | Priority | Action needed                                                                                                                                   |
-| ----------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Deployed contracts ≠ source               | High     | Redeploy with the admin key; then re-run parity and E2E checks                                                                                  |
-| Contract WASM build gate                  | Medium   | `stellar-cli` 25.2.0 rejects rustc 1.91.0 while soroban-sdk 29.0.1 requires it; use a compatible CLI+rustc pair for spec-shaken production WASM |
-| No EVM bridge deployment                  | Medium   | Fund a deployer key, deploy `Bridge.sol`, run attesters                                                                                         |
-| No hosted dashboard/API                   | Medium   | Hosting account + DNS control                                                                                                                   |
-| No external audit                         | High     | Engage an auditor; nothing here claims otherwise                                                                                                |
-| Bridge/attester integration not exercised | Medium   | Requires the bridge deployment above                                                                                                            |
-| Next.js 14 critical advisories            | High     | Plan the Next 16 + React 19 upgrade and re-run the UI suite                                                                                     |
-| Stellar SDK / ethers high advisories      | Medium   | Major-version upgrade with contract-call regression testing                                                                                     |
+| Blocker                        | Priority | Action needed                                                                |
+| ------------------------------ | -------- | ---------------------------------------------------------------------------- |
+| Deployed contracts ≠ source    | High     | Redeploy with the admin key; then re-run parity and E2E checks               |
+| No EVM bridge deployment       | Medium   | Deploy `Bridge.sol` and run an attester set; keep the UI disabled until then |
+| No hosted dashboard/API        | Medium   | Hosting account + DNS control                                                |
+| No external audit              | High     | Engage an auditor; nothing here claims otherwise                             |
+| Bridge integration unexercised | Medium   | Requires the EVM deployment above                                            |
+| `cargo audit` never run        | Low      | Install `cargo-audit` in CI and review findings                              |
 
 ## Evidence
 
-- Contract build output and WASM hashes: this pass (see `DEPLOYMENTS.md`)
-- Backend/SDK/Frontend test output: command output in this pass
+- Contract source-build hashes:
+  `StellarPay-Contracts/verification/source-build.json`
+- Deployment hashes and commands: `DEPLOYMENTS.md`
+- Test output: commands in the table above, executed 2026-12-13
 - Historical live run: `verification/testnet-e2e-2026-11-04.md` and `.json`
   (executed against the 2026-11-04 deployment, pre-fix)

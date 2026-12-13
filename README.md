@@ -16,7 +16,7 @@ StellarPay cross-chain lending protocol.
 
 > **Source/deployment parity:** the contracts deployed on 2026-11-04 were built
 > with `soroban-sdk 27.0.6`; the current source tree pins `soroban-sdk 29.0.1`.
-> A 2026-12-12 verification pass found **0/6 local WASM hashes match** the
+> A 2026-12-13 verification pass found **0/6 local WASM hashes match** the
 > deployed code. The deployed contracts still run the older code until they are
 > redeployed. See [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
 
