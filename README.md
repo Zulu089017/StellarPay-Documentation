@@ -17,7 +17,7 @@ StellarPay cross-chain lending protocol.
 
 > **Source/deployment parity:** the contracts deployed on 2026-11-04 were built
 > with `soroban-sdk 27.0.6`; the current source tree pins `soroban-sdk 29.0.1`.
-> A 2026-12-13 verification pass found **0/6 local WASM hashes match** the
+> A 2026-12-15 verification pass found **0/6 local WASM hashes match** the
 > deployed code. The deployed contracts still run the older code until they are
 > redeployed. See [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
 
@@ -30,7 +30,7 @@ StellarPay cross-chain lending protocol.
 | [StellarPay-Backend](https://github.com/Zulu089017/StellarPay-Backend)               | API, bridge middleware, relayer, indexer, database                  |
 | [StellarPay-SDK](https://github.com/Zulu089017/StellarPay-SDK)                       | `@stellarpay/sdk` TypeScript client                                 |
 | [StellarPay-Frontend](https://github.com/Zulu089017/StellarPay-Frontend)             | Next.js dashboard and wallet flows                                  |
-| [StellarPay-Infrastructure](https://github.com/Zulu089017/StellarPay-Infrastructure) | Docker, Kubernetes, Terraform placeholder, monitoring, CI           |
+| [StellarPay-Infrastructure](https://github.com/Zulu089017/StellarPay-Infrastructure) | Docker, Kubernetes, monitoring, CI, deploy workflow                 |
 
 See [`repositories.md`](repositories.md) for what each one owns, what it
 consumes and how they communicate.
@@ -84,8 +84,8 @@ in CI; a `npm audit --audit-level=high` gate was added on 2026-12-13.
 
 ## Security and CI
 
-- Dependabot and CodeQL configurations are committed across the source
-  repositories; the first GitHub Actions run is still pending.
+- Dependabot and CodeQL are configured across the source repositories, and CI
+  workflows run on every push and pull request.
 - The audit gates in Contracts, SDK and this repository fail on high/critical
   npm advisories. Current state: 0 high/critical in every `npm audit`;
   `cargo audit` exits 0 with 15 allowed warnings and two host-only advisories
@@ -95,7 +95,7 @@ in CI; a `npm audit --audit-level=high` gate was added on 2026-12-13.
   issues. Community participation follows
   [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 - Branch protection, secret scanning, push protection and private vulnerability
-  reporting still require an authorized GitHub session;
+  reporting are repository settings that have not been changed yet;
   [`release-checklist.md`](release-checklist.md) Gate 5 lists the steps.
 
 ## Contributing
