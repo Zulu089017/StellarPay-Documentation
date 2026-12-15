@@ -155,7 +155,18 @@ and the secrets-file path is the minimum bar before mainnet.
 2. Propose bridge update via `propose_bridge(new_keys, threshold)`.
 3. Wait 24h timelock (`TIMELOCK_LEDGERS = 17_280`).
 4. Execute with `execute_bridge()`.
-5. Securely decommission old keys.
+5. Update the mounted `bridge-attester-keys` Secret out-of-band and restart the
+   bridge pods so `/var/run/stellarpay/attester-keys` (read from
+   `ATTESTER_KEYS_FILE`) is reloaded, e.g.:
+
+   ```bash
+   kubectl create secret generic bridge-attester-keys --namespace spg \
+     --from-file=attester-keys=/secure/path/attester-keys.txt \
+     --dry-run=client -o yaml | kubectl apply -f -
+   kubectl rollout restart deploy/bridge -n spg
+   ```
+
+6. Securely decommission old keys.
 
 **Compromise response:** see [`disaster-recovery.md`](disaster-recovery.md) §
 Scenario 3.

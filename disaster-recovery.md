@@ -50,8 +50,11 @@
    `lending_controller.set_paused(admin, true)` (requires admin multisig).
 2. Rotate the compromised key: update the attester set on the EVM `Bridge`
    contract.
-3. Update the attester secret — rotate `ATTESTER_KEYS_FILE` / `ATTESTER_KEYS` in
-   the `payment-env` secret and restart the bridge deployment.
+3. Update the mounted attester secret — replace the `bridge-attester-keys`
+   Secret (`attester-keys` key, mounted read-only at
+   `/var/run/stellarpay/attester-keys` and read via `ATTESTER_KEYS_FILE`) and
+   restart the bridge deployment. Do not place keys in `bridge-env`; the
+   `ATTESTER_KEYS` env fallback is for local development only.
 4. Audit all mints in the window between compromise and pause.
 5. Unpause only after confirming no malicious mints occurred.
 

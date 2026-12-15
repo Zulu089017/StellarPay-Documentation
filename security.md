@@ -73,7 +73,10 @@ the Rust suite covers the rest — see [`docs/invariants.md`](invariants.md)
 - [x] X-1…X-4 cross-system predicates tested
       (`services/payment/src/invariants.ts`) and the unwrap → `Bridge.release`
       pipeline wired with state-machine tests
-- [ ] Live reconciliation job feeding X-1…X-4 from chain + database
+- [x] Live reconciliation job feeding X-1…X-4 from chain + database —
+      implemented and scheduled in `services/indexer/src/reconcile/` with
+      persisted runs; it has not yet run against a deployment with real activity
+      or a deployed EVM `Bridge`
 - [ ] Release pipeline exercised against a deployed EVM `Bridge` (none exists
       yet)
 - [x] Fix LIQ-RAW-UNITS / LIQ-NO-ORACLE (oracle-priced liquidation) and add
@@ -82,7 +85,12 @@ the Rust suite covers the rest — see [`docs/invariants.md`](invariants.md)
 - [x] Enforce the admin threshold (source; not deployed)
 - [x] Live on-testnet lifecycle run (2026-11-04, funded via Friendbot)
 - [ ] Load test (1,000 users); chaos tests
-- [ ] `cargo audit` / `npm audit` clean (dev/test findings only)
+- [x] `cargo audit` / `npm audit` gates — Contracts CI runs `cargo-audit` 0.23.0
+      in a dedicated `audit` job (exit 0 on 2026-12-15; 15 allowed warnings; two
+      host-only advisories justified in `.cargo/audit.toml`);
+      `npm audit --audit-level=high` is blocking in the active repositories with
+      0 high/critical findings (moderate dev-tooling advisories are documented
+      in `verification-status.md`)
 
 ## Audit
 
