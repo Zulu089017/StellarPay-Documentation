@@ -107,11 +107,11 @@ npm ci && npm run build
 Each repository is tested independently:
 
 ```bash
-# Contracts: 123 Rust tests + Hardhat Bridge tests
+# Contracts: 130 Rust tests + 22 Hardhat Bridge tests
 cd StellarPay-Contracts && cargo test --workspace --locked
 cd StellarPay-Contracts && npx hardhat test
 
-# Backend: api 39, indexer 57, bridge 52, relayer 1
+# Backend: api 38, indexer 57, bridge 56, notification 6, analytics 6, relayer 1
 cd StellarPay-Backend && npm test
 
 # SDK: 18

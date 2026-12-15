@@ -8,7 +8,7 @@
 
 | Gate                       | Status                                                       |
 | -------------------------- | ------------------------------------------------------------ |
-| Local tests and builds     | Passing (123 Rust, 17 EVM, 165 backend, 27 SDK, 28 frontend) |
+| Local tests and builds     | Passing (130 Rust, 22 EVM, 164 backend, 27 SDK, 28 frontend) |
 | Source ↔ Testnet parity    | **Failing** — deployed WASM predates the source (0/6 hashes) |
 | EVM bridge deployment      | **Not deployed**                                             |
 | Hosted dashboard/API       | **Not deployed**                                             |

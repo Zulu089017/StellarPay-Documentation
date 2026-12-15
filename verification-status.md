@@ -4,35 +4,37 @@
 > could not be executed and why. A green check here means the command was run
 > and its exit status was inspected — not that it was assumed.
 
-**Pass date:** 2026-12-13 (supersedes the 2026-12-12 pass) **Environment:**
+**Pass date:** 2026-12-15 (supersedes the 2026-12-13 pass) **Environment:**
 Linux container (x86_64), Docker available, Stellar Testnet read-only access.
 
 ## Toolchain in this environment
 
-| Tool        | Version here     | Notes                                                         |
-| ----------- | ---------------- | ------------------------------------------------------------- |
-| Node.js     | v24.22.2         | npm 11.19.1                                                   |
-| Rust        | 1.91.0 (default) | pinned by the Contracts CI                                    |
-| stellar CLI | 25.2.0           | present, but the release WASM build uses the env bypass below |
-| Docker      | 29.9.2           | daemon reachable; no cluster configured                       |
-| kubectl     | not run          | no cluster credentials in this environment                    |
+| Tool        | Version here     | Notes                                                                             |
+| ----------- | ---------------- | --------------------------------------------------------------------------------- |
+| Node.js     | v24.22.2         | npm 11.19.1                                                                       |
+| Rust        | 1.91.0 (default) | pinned by the Contracts CI                                                        |
+| stellar CLI | not installed    | deployment docs require 25.2.0+; release WASM builds use `scripts/build-wasm.mjs` |
+| cargo-audit | 0.23.0           | installed; `cargo audit` run with policy in `.cargo/audit.toml`                   |
+| Docker      | 29.9.2           | daemon reachable; no cluster configured                                           |
+| kubectl     | not run          | no cluster credentials in this environment                                        |
 
-## Executed and passing (2026-12-13)
+## Executed and passing (2026-12-15)
 
 | Repository     | Command                                                                      | Result                                                                                   |
 | -------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Contracts      | `cargo test --workspace --locked`                                            | ✅ **123 passed, 0 failed** across 9 test binaries                                       |
+| Contracts      | `cargo test --workspace --locked`                                            | ✅ **130 passed, 0 failed** across 9 test crates                                         |
 | Contracts      | `cargo clippy --workspace --all-targets --locked -- -D warnings`             | ✅ exit 0                                                                                |
 | Contracts      | `cargo fmt --all -- --check`                                                 | ✅ exit 0                                                                                |
-| Contracts      | `cargo build --workspace --locked --target wasm32v1-none --release`          | ✅ 8 WASM artifacts (with `SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1`)         |
-| Contracts      | `node scripts/check-source-build.mjs`                                        | ✅ 8/8 local WASM hashes match `verification/source-build.json`                          |
-| Contracts      | `npx hardhat test`                                                           | ✅ **17 passing** after dependency overrides                                             |
-| Contracts      | `npm audit --audit-level=high`                                               | ✅ exit 0 — **0 high/critical**, 19 moderate (Hardhat dev toolchain)                     |
-| Contracts      | `node scripts/verify-deployments.mjs --wasm-dir …`                           | ⚠️ 7/7 IDs resolve; **0/6 WASM hashes match** (parity not claimed)                       |
+| Contracts      | `node scripts/build-wasm.mjs`                                                | ✅ 8 WASM artifacts (path-remapped release build, spec-shaking env set)                  |
+| Contracts      | `node scripts/check-source-build.mjs`                                        | ✅ 8/8 local WASM hashes match `verification/source-build.json` (hashes re-recorded)     |
+| Contracts      | `cargo audit`                                                                | ✅ exit 0 — 15 allowed warnings; 2 host-only advisories ignored in `.cargo/audit.toml`   |
+| Contracts      | `npx hardhat test`                                                           | ✅ **22 passing** after dependency overrides                                             |
+| Contracts      | `npm audit --audit-level=high`                                               | ✅ exit 0 — **0 high/critical**, 46 low/moderate (Hardhat dev toolchain)                 |
+| Contracts      | `node scripts/verify-deployments.mjs`                                        | ⚠️ 7/7 IDs resolve on Testnet; **0/6 WASM hashes match** (parity not claimed)            |
 | Backend        | `npm run typecheck`                                                          | ✅ all workspaces                                                                        |
 | Backend        | `npm run lint`                                                               | ✅ 0 errors, 0 warnings                                                                  |
 | Backend        | `npm run format:check`                                                       | ✅ clean                                                                                 |
-| Backend        | `npm test`                                                                   | ✅ **165 tests** (api 39, indexer 57, bridge 56, notification 6, relayer 1, analytics 6) |
+| Backend        | `npm test`                                                                   | ✅ **164 tests** (api 38, indexer 57, bridge 56, notification 6, relayer 1, analytics 6) |
 | Backend        | `npm run build`                                                              | ✅ all workspaces                                                                        |
 | Backend        | `npm audit --audit-level=high`                                               | ✅ exit 0 — **0 high/critical**, 15 moderate                                             |
 | Backend        | `docker build -f docker/api.Dockerfile`                                      | ✅ image builds                                                                          |
@@ -44,11 +46,11 @@ Linux container (x86_64), Docker available, Stellar Testnet read-only access.
 | Frontend       | `npm test`                                                                   | ✅ **28 tests** (Vitest 5 / Vite 8)                                                      |
 | Frontend       | `npm run build`                                                              | ✅ Next.js 16.5.1, 8 routes prerendered                                                  |
 | Frontend       | `npm audit --audit-level=high`                                               | ✅ **0 vulnerabilities**                                                                 |
-| Infrastructure | `npm run validate`                                                           | ✅ 20 YAML files, 35 documents, 3 JSON files, 0 problems; alert copies match             |
+| Infrastructure | `npm run validate`                                                           | ✅ 21 YAML files, 41 documents, 3 JSON files, 0 problems; alert copies match             |
 | Infrastructure | `npm run format:check`                                                       | ✅ clean                                                                                 |
-| Infrastructure | `docker compose config` (both files)                                         | ✅ both Compose files interpolate                                                        |
+| Infrastructure | `npm run check:compose`                                                      | ✅ both Compose files interpolate                                                        |
 | Infrastructure | `npm audit --audit-level=high`                                               | ✅ exit 0                                                                                |
-| Documentation  | `npm run check:links`                                                        | ✅ 165 links in 46 files, 0 problems                                                     |
+| Documentation  | `npm run check:links`                                                        | ✅ 164 links in 46 files, 0 problems                                                     |
 | Documentation  | `npm run format:check`                                                       | ✅ clean                                                                                 |
 
 ### Repository hardening added in source (2026-12-13)
@@ -72,12 +74,12 @@ session; see [`release-checklist.md`](release-checklist.md) Gate 5.
 
 ### Contract test breakdown
 
-`cargo test --workspace --locked` totals **123** tests: `lending_controller` 32,
-integration 30, `liquidation` 18, `lending_pool` 16, `oracle` 9,
+`cargo test --workspace --locked` totals **130** tests: `lending_controller` 33,
+integration 30, `liquidation` 20, `lending_pool` 18, `oracle` 11,
 `collateral_vault` 7, `wrapped_asset` 7, `rewards` 3, `governance` 1. The
-liquidation crate includes the threshold-fix regressions (R-3, R-4, R-8, R-9).
-Earlier documentation claimed 132; the executed count is 123 and this file now
-records the measured number.
+liquidation crate includes the threshold-fix regressions (R-3, R-4, R-8, R-11);
+the lending pool includes the aggregate multi-asset withdrawal regression. The
+count is the measured output of the 2026-12-15 run.
 
 ### Source ↔ deployment parity
 
@@ -101,7 +103,6 @@ workflow re-runs the comparison; no redeploy was performed.
 | ------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
 | Testnet contract redeploy                         | needs the 2026-11-04 admin secret key and authorization   | `StellarPay-Contracts/scripts/deploy-testnet.mjs`              |
 | Live supply/borrow/repay against current source   | deployed code is older; no redeploy performed             | redeploy, then `scripts/e2e-testnet.mjs`                       |
-| `cargo audit` / RustSec advisory scan             | `cargo-audit` is not installed                            | `cargo install cargo-audit && cargo audit`                     |
 | Slither static analysis                           | `slither-analyzer` not installed                          | `pipx install slither-analyzer && slither …`                   |
 | Full Docker Compose stack boot                    | image builds work, but bridge needs attester keys         | `npm run stack:up` after setting `ATTESTER_KEYS`               |
 | Kubernetes apply                                  | no cluster, no `KUBE_CONFIG`, placeholder ingress hosts   | provision a cluster and the Secrets listed in the infra README |
@@ -113,17 +114,17 @@ workflow re-runs the comparison; no redeploy was performed.
 | CodeQL / CI runs on GitHub                        | workflows added locally; GitHub Actions has not run them  | push, then confirm the first green run and required checks     |
 | Indexer/reconciler against live contract activity | requires Postgres and a populated event stream            | start the backend stack, index events, run the reconciler      |
 
-### Dependency advisories (2026-12-13)
+### Dependency advisories (2026-12-15)
 
 Safe, non-breaking fixes were applied, and the suites were re-run after each
 change.
 
-| Repository | Result                                                                                                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend    | **0 high/critical.** 15 moderate in dev tooling (`testcontainers`, `jayson`/`stream-json`, ESLint). CI now fails on high/critical.                                          |
-| SDK        | **0 high/critical.** 5 moderate in the Vitest/ESLint dev chain. `ws` under `ethers` forced to `^8.23.2` via `overrides`.                                                    |
-| Frontend   | **0 vulnerabilities.** Next 16.5.1 / React 19.3.1; `ws` and `postcss` pinned via `overrides`.                                                                               |
-| Contracts  | **0 high/critical** (npm). 19 moderate in the Hardhat dev toolchain; `ws`, `lodash`, `serialize-javascript` and `tmp` overridden. `cargo audit` not run (tool unavailable). |
+| Repository | Result                                                                                                                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Backend    | **0 high/critical.** 15 moderate in dev tooling (`testcontainers`, `jayson`/`stream-json`, ESLint). CI now fails on high/critical.                                                                                                                                                                           |
+| SDK        | **0 high/critical.** 5 moderate in the Vitest/ESLint dev chain. `ws` under `ethers` forced to `^8.23.2` via `overrides`.                                                                                                                                                                                     |
+| Frontend   | **0 vulnerabilities.** Next 16.5.1 / React 19.3.1; `ws` and `postcss` pinned via `overrides`.                                                                                                                                                                                                                |
+| Contracts  | **0 high/critical** (npm: 46 low/moderate in the Hardhat dev toolchain; `ws`, `lodash`, `serialize-javascript` and `tmp` overridden). `cargo audit`: exit 0, 15 allowed warnings, 2 advisories ignored via `.cargo/audit.toml` (host/test-only transitives of `soroban-sdk 29.0.1`, not compiled into WASM). |
 
 `ws` is overridden to a patched version under `ethers` in the Backend and SDK;
 Contracts also overrides `ws`, `lodash`, `serialize-javascript` and `tmp` after
@@ -149,7 +150,7 @@ advisory is knowingly left unaddressed.
 4. **Backend on-chain reads.** Positions, health factor, markets and stats are
    read from Soroban (oracle-priced, 1e7-scaled USD); failures return 502
    instead of fabricated data. Auth, rate limiting, idempotency and WebSocket
-   streaming are covered by 165 tests.
+   streaming are covered by 164 tests.
 5. **Bridge safety.** The EVM release path requires EIP-712 threshold
    signatures, checks on-chain replay state, waits for confirmations, and stays
    disabled unless bridge, token, relayer key and attestations are configured. A
@@ -186,13 +187,12 @@ advisory is knowingly left unaddressed.
 | No hosted dashboard/API        | Medium   | Hosting account + DNS control                                                |
 | No external audit              | High     | Engage an auditor; nothing here claims otherwise                             |
 | Bridge integration unexercised | Medium   | Requires the EVM deployment above                                            |
-| `cargo audit` never run        | Low      | Install `cargo-audit` in CI and review findings                              |
 
 ## Evidence
 
 - Contract source-build hashes:
   `StellarPay-Contracts/verification/source-build.json`
 - Deployment hashes and commands: `DEPLOYMENTS.md`
-- Test output: commands in the table above, executed 2026-12-13
+- Test output: commands in the table above, executed 2026-12-15
 - Historical live run: `verification/testnet-e2e-2026-11-04.md` and `.json`
   (executed against the 2026-11-04 deployment, pre-fix)

@@ -8,6 +8,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- **2026-12-15 verification pass.** Contracts `cargo test` 130 passing, Hardhat
+  22 passing, `cargo audit` exit 0 with two host-only advisories ignored via
+  `.cargo/audit.toml`; source-build hashes re-recorded after the aggregate
+  multi-asset withdrawal check in `lending_pool`.
+- **Monorepo (legacy) API/CI fixes.** `apps/api` events routes serialize BigInt
+  columns, the release-status test drops a contradictory stale assertion, and
+  `vitest.config.ts` no longer pins a static `DATABASE_URL` over the
+  testcontainer URL.
+
 ### Changed
 
 - **Toolchain upgrades.** Frontend moved to Next.js 16.5.1 / React 19.3.1 /

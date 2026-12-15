@@ -3,10 +3,10 @@
 Ready-to-post messages for sharing StellarPay in developer communities. Copy,
 paste, and post!
 
-> **Accuracy note (2026-12-13).** There is **no hosted demo** — `app.spg.xyz`
+> **Accuracy note (2026-12-15).** There is **no hosted demo** — `app.spg.xyz`
 > and `api.spg.xyz` have no DNS record — so the messages below point at the
 > repositories and a local run instead. Test counts are the ones executed
-> locally: 123 Rust, 17 EVM, 165 backend (39 api + 57 indexer + 56 bridge + 6
+> locally: 130 Rust, 22 EVM, 164 backend (38 api + 57 indexer + 56 bridge + 6
 > notification + 6 analytics + 1 relayer), 27 SDK and 28 frontend. The deployed
 > Wasm predates the current source (parity 0/6), the EVM bridge is not deployed,
 > and there has been no audit. Before posting, re-check
@@ -32,7 +32,7 @@ What it does:
 • Supply, borrow, and auto-liquidate on Soroban with sub-cent fees
 • 7 Soroban contracts deployed to Stellar testnet (2026-11-04; addresses and
   their verification status in DEPLOYMENTS.md)
-• 123 Rust tests in the Soroban workspace + 17 EVM tests + 165 backend tests +
+• 130 Rust tests in the Soroban workspace + 22 EVM tests + 164 backend tests +
   27 SDK tests + 28 frontend tests
 • Next.js dashboard (Next.js 16) you can run locally against the services
 
@@ -67,7 +67,7 @@ collateral, borrow against it, and monitor health factors — with Stellar's
   deployed to Sepolia/Amoy)
 - Attestation verification with a 2-of-3 threshold is implemented and tested in
   the contracts; the off-chain bridge is not deployed
-- 123 Rust tests, 165 backend tests, 27 SDK tests, 28 frontend tests
+- 130 Rust tests, 164 backend tests, 27 SDK tests, 28 frontend tests
 - Next.js dashboard + REST/WebSocket API + TypeScript SDK, all runnable
   locally
 - Full documentation: architecture, invariants, threat model, deployment guide
@@ -110,7 +110,7 @@ Key Soroban-specific details:
   oracle.value_of + vault.deposit + pool.borrow_raw
 • Ed25519 bridge attestation verification with multi-attester threshold
   (BridgeSet with Vec<BytesN<32>> + sorted-index verification)
-• 123 tests in the Rust workspace, including liquidation threshold invariants
+• 130 tests in the Rust workspace, including liquidation threshold invariants
 • Deterministic contract IDs with resumable deploy
 • Rust stable + wasm32v1-none, soroban-sdk 29.0.1
 • 7 contracts live on Testnet, but the deployed WASM predates the current
@@ -132,7 +132,7 @@ Built a Soroban lending protocol on Stellar Testnet:
    Soroban) but the EVM bridge is NOT deployed yet
 🔒 Bridge design: EIP-712 typed signatures on the EVM side, ed25519
    attestations on the Soroban side, 2-of-3 threshold
-🧪 Soroban contracts deployed on Testnet; 123 Rust + 165 backend + 27 SDK +
+🧪 Soroban contracts deployed on Testnet; 130 Rust + 164 backend + 27 SDK +
    28 frontend tests passing locally
 
 Repo: https://github.com/Zulu089017/StellarPay-Contracts
@@ -159,7 +159,7 @@ implementation!
 
 2/ Permissionless liquidation engine using the vault's liquidation threshold
 
-3/ 7 Soroban contracts deployed to Stellar Testnet. 123 Rust tests.
+3/ 7 Soroban contracts deployed to Stellar Testnet. 130 Rust tests.
 
 4/ Cross-chain wrapping (EVM → Stellar) is designed and tested in the
    contracts, but the bridge/attester set is not deployed yet

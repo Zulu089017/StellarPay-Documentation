@@ -88,7 +88,8 @@ in CI; a `npm audit --audit-level=high` gate was added on 2026-12-13.
   repositories; the first GitHub Actions run is still pending.
 - The audit gates in Contracts, SDK and this repository fail on high/critical
   npm advisories. Current state: 0 high/critical in every `npm audit`;
-  `cargo audit` has not been run because the tool is unavailable (see
+  `cargo audit` exits 0 with 15 allowed warnings and two host-only advisories
+  ignored in `.cargo/audit.toml` (see
   [`verification-status.md`](verification-status.md)).
 - Report vulnerabilities through [`SECURITY.md`](SECURITY.md), not public
   issues. Community participation follows
