@@ -25,6 +25,7 @@ Returns a list of supported markets.
     "asset": "XLM",
     "totalSupply": "1234567890",
     "totalBorrow": "800000000",
+    "borrowIndex": "1234567890123456789",
     "utilization": 0.65,
     "supplyApy": 0.034,
     "borrowApy": 0.051

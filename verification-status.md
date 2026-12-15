@@ -34,16 +34,16 @@ Linux container (x86_64), Docker available, Stellar Testnet read-only access.
 | Backend        | `npm run typecheck`                                                          | ✅ all workspaces                                                                        |
 | Backend        | `npm run lint`                                                               | ✅ 0 errors, 0 warnings                                                                  |
 | Backend        | `npm run format:check`                                                       | ✅ clean                                                                                 |
-| Backend        | `npm test`                                                                   | ✅ **164 tests** (api 38, indexer 57, bridge 56, notification 6, relayer 1, analytics 6) |
+| Backend        | `npm test`                                                                   | ✅ **167 tests** (api 41, indexer 57, bridge 56, notification 6, relayer 1, analytics 6) |
 | Backend        | `npm run build`                                                              | ✅ all workspaces                                                                        |
 | Backend        | `npm audit --audit-level=high`                                               | ✅ exit 0 — **0 high/critical**, 15 moderate                                             |
 | Backend        | `docker build -f docker/api.Dockerfile`                                      | ✅ image builds                                                                          |
-| SDK            | `npm test`                                                                   | ✅ **27 tests**                                                                          |
+| SDK            | `npm test`                                                                   | ✅ **29 tests**                                                                          |
 | SDK            | `npm run typecheck && npm run lint && npm run format:check && npm run build` | ✅ all pass                                                                              |
 | SDK            | `npm pack`                                                                   | ✅ `stellarpay-sdk-0.3.0.tgz` (13.2 kB)                                                  |
 | SDK            | `npm audit --audit-level=high`                                               | ✅ exit 0 — **0 high/critical**, 5 moderate                                              |
 | Frontend       | `npm run typecheck && npm run lint && npm run format:check`                  | ✅ exit 0                                                                                |
-| Frontend       | `npm test`                                                                   | ✅ **28 tests** (Vitest 5 / Vite 8)                                                      |
+| Frontend       | `npm test`                                                                   | ✅ **36 tests** (Vitest 5 / Vite 8)                                                      |
 | Frontend       | `npm run build`                                                              | ✅ Next.js 16.5.1, 8 routes prerendered                                                  |
 | Frontend       | `npm audit --audit-level=high`                                               | ✅ **0 vulnerabilities**                                                                 |
 | Infrastructure | `npm run validate`                                                           | ✅ 21 YAML files, 41 documents, 3 JSON files, 0 problems; alert copies match             |
@@ -150,18 +150,20 @@ advisory is knowingly left unaddressed.
 4. **Backend on-chain reads.** Positions, health factor, markets and stats are
    read from Soroban (oracle-priced, 1e7-scaled USD); failures return 502
    instead of fabricated data. Auth, rate limiting, idempotency and WebSocket
-   streaming are covered by 164 tests.
+   streaming are covered by 167 tests; the six X-4 values are checked against a
+   mocked Soroban RPC with 1-unit divergence detection.
 5. **Bridge safety.** The EVM release path requires EIP-712 threshold
    signatures, checks on-chain replay state, waits for confirmations, and stays
    disabled unless bridge, token, relayer key and attestations are configured. A
    zero placeholder bridge/token now explicitly keeps a chain disabled.
 6. **SDK 0.3.0.** Explicit `supplyLiquidity` / `withdrawLiquidity` /
    `supplyCollateral` / `withdrawCollateral` methods alongside deprecated
-   aliases, manifest-based defaults, 27 tests, packaged tarball. Not published
-   to npm.
-7. **Frontend.** Next.js 16.5.1 / React 19.3.1, Vitest 5, 28 tests, 0 audit
-   vulnerabilities, vendored SDK 0.3.0, and a Docker build that forwards every
-   `NEXT_PUBLIC_*` value as a build arg (they are inlined at build time).
+   aliases, manifest-based defaults, 29 tests (including wrap lock payload/fresh
+   salt and unwrap 32-byte payloads), packaged tarball. Not published to npm.
+7. **Frontend.** Next.js 16.5.1 / React 19.3.1, Vitest 5, 36 tests (including
+   bridge form and wallet states), 0 audit vulnerabilities, vendored SDK 0.3.0,
+   and a Docker build that forwards every `NEXT_PUBLIC_*` value as a build arg
+   (they are inlined at build time).
 8. **Infrastructure.** Probes, PodDisruptionBudgets and HPAs for the
    multi-replica services, attester keys mounted from a Kubernetes Secret,
    pinned image tags, Compose validation, and an audit gate. `terraform/`

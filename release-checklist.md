@@ -4,11 +4,11 @@
 > The local test suites passing is **not** sufficient: deployment, parity,
 > bridge operation, hosting, and audit are separate gates.
 
-## Current status (2026-12-13)
+## Current status (2026-12-15)
 
 | Gate                       | Status                                                       |
 | -------------------------- | ------------------------------------------------------------ |
-| Local tests and builds     | Passing (130 Rust, 22 EVM, 164 backend, 27 SDK, 28 frontend) |
+| Local tests and builds     | Passing (130 Rust, 22 EVM, 167 backend, 29 SDK, 36 frontend) |
 | Source ↔ Testnet parity    | **Failing** — deployed WASM predates the source (0/6 hashes) |
 | EVM bridge deployment      | **Not deployed**                                             |
 | Hosted dashboard/API       | **Not deployed**                                             |

@@ -6,8 +6,8 @@ paste, and post!
 > **Accuracy note (2026-12-15).** There is **no hosted demo** — `app.spg.xyz`
 > and `api.spg.xyz` have no DNS record — so the messages below point at the
 > repositories and a local run instead. Test counts are the ones executed
-> locally: 130 Rust, 22 EVM, 164 backend (38 api + 57 indexer + 56 bridge + 6
-> notification + 6 analytics + 1 relayer), 27 SDK and 28 frontend. The deployed
+> locally: 130 Rust, 22 EVM, 167 backend (41 api + 57 indexer + 56 bridge + 6
+> notification + 6 analytics + 1 relayer), 29 SDK and 36 frontend. The deployed
 > Wasm predates the current source (parity 0/6), the EVM bridge is not deployed,
 > and there has been no audit. Before posting, re-check
 > [`verification-status.md`](verification-status.md) and
@@ -32,8 +32,8 @@ What it does:
 • Supply, borrow, and auto-liquidate on Soroban with sub-cent fees
 • 7 Soroban contracts deployed to Stellar testnet (2026-11-04; addresses and
   their verification status in DEPLOYMENTS.md)
-• 130 Rust tests in the Soroban workspace + 22 EVM tests + 164 backend tests +
-  27 SDK tests + 28 frontend tests
+• 130 Rust tests in the Soroban workspace + 22 EVM tests + 167 backend tests +
+  29 SDK tests + 36 frontend tests
 • Next.js dashboard (Next.js 16) you can run locally against the services
 
 Stack: Rust (soroban-sdk 29.0.1 source; deployed Wasm built with 27.0.6),
@@ -67,7 +67,7 @@ collateral, borrow against it, and monitor health factors — with Stellar's
   deployed to Sepolia/Amoy)
 - Attestation verification with a 2-of-3 threshold is implemented and tested in
   the contracts; the off-chain bridge is not deployed
-- 130 Rust tests, 164 backend tests, 27 SDK tests, 28 frontend tests
+- 130 Rust tests, 167 backend tests, 29 SDK tests, 36 frontend tests
 - Next.js dashboard + REST/WebSocket API + TypeScript SDK, all runnable
   locally
 - Full documentation: architecture, invariants, threat model, deployment guide
@@ -132,8 +132,8 @@ Built a Soroban lending protocol on Stellar Testnet:
    Soroban) but the EVM bridge is NOT deployed yet
 🔒 Bridge design: EIP-712 typed signatures on the EVM side, ed25519
    attestations on the Soroban side, 2-of-3 threshold
-🧪 Soroban contracts deployed on Testnet; 130 Rust + 164 backend + 27 SDK +
-   28 frontend tests passing locally
+🧪 Soroban contracts deployed on Testnet; 130 Rust + 167 backend + 29 SDK +
+   36 frontend tests passing locally
 
 Repo: https://github.com/Zulu089017/StellarPay-Contracts
 Note: the EVM bridge is not deployed yet — Bridge.sol is compiled and tested

@@ -111,7 +111,7 @@ Each repository is tested independently:
 cd StellarPay-Contracts && cargo test --workspace --locked
 cd StellarPay-Contracts && npx hardhat test
 
-# Backend: api 38, indexer 57, bridge 56, notification 6, analytics 6, relayer 1
+# Backend: api 41, indexer 57, bridge 56, notification 6, analytics 6, relayer 1
 cd StellarPay-Backend && npm test
 
 # SDK: 18
