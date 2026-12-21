@@ -15,6 +15,6 @@
     "test": "npm run check:links"
   },
   "devDependencies": {
-    "prettier": "^3.3.3"
+    "prettier": "^3.10.3"
   }
 }
