@@ -95,9 +95,18 @@ in CI; a `npm audit --audit-level=high` gate was added on 2026-12-13.
 - Report vulnerabilities through [`SECURITY.md`](SECURITY.md), not public
   issues. Community participation follows
   [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
-- Branch protection, secret scanning, push protection and private vulnerability
-  reporting are repository settings that have not been changed yet;
-  [`release-checklist.md`](release-checklist.md) Gate 5 lists the steps.
+- Branch protection on `main` (1 approving review, required CI/CodeQL checks,
+  admins enforced, no force push or deletion), secret scanning, push protection,
+  Dependabot alerts and read-only default workflow permissions are enabled and
+  verified for all seven repositories. `CODEOWNERS` assigns review to
+  `@ZuLu0890` and workflow actions are pinned to commit SHAs.
+- See [`security-remediation-2026-12-31.md`](security-remediation-2026-12-31.md)
+  for the full change list, checks and blocked items. The blocked items are the
+  hosted deployment
+  ([issue #82](https://github.com/Zulu089017/DeFi-Lending-StellarPay/issues/82)),
+  the contract redeploy
+  ([issue #14](https://github.com/Zulu089017/StellarPay-Contracts/issues/14))
+  and the external audit.
 
 ## Contributing
 
