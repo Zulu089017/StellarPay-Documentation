@@ -93,19 +93,29 @@ and lint pass.
   control, or hosting credentials exist. Production `CORS_ORIGINS` is already
   required to be an explicit allow-list; no production URL is claimed.
 
-## 6. Not verifiable through repository code
+## 6. GitHub security settings (configured and read back)
 
-The token used for this pass could not read branch protection or secret scanning
-settings (GitHub API returned 403 / `security_and_analysis: null`). These
-settings are **not** claimed as enabled:
+These settings were applied through the GitHub API with an admin token and read
+back afterward for all seven repositories:
 
-- Branch protection or repository rulesets (require PR, review, CI checks).
-- Secret scanning and push protection.
-- Dependabot security alerts.
-- Protection of the `production` deployment environment.
-- GitHub organisation team ownership referenced by CODEOWNERS.
+- Secret scanning: **enabled**.
+- Secret scanning push protection: **enabled**.
+- Dependabot security updates: **enabled**; Dependabot alerts enabled.
+- Branch protection on `main`: require a pull request with 1 approving review,
+  dismiss stale reviews, require the repository's CI and CodeQL checks, require
+  conversation resolution, enforce for admins, block force pushes and deletions.
+- Default `GITHUB_TOKEN` permissions: **read-only**; workflows cannot approve
+  pull requests.
+- `StellarPay-Infrastructure` `production` environment: deployment branch policy
+  limited to `main`.
 
-They need a maintainer with admin access to configure and verify in GitHub.
+Remaining settings that need a maintainer decision:
+
+- `production` environment required reviewers is not set. The sole maintainer
+  cannot both submit and approve a deployment, so adding required reviewers is
+  deferred until a second reviewer exists.
+- Secret scanning non-provider patterns and validity checks were rejected as
+  disabled by the API for these repositories and remain off.
 
 ## 7. Not done
 
