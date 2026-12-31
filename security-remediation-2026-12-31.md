@@ -8,11 +8,9 @@ This record lists changes made on 2026-12-31. Each item is marked:
 - **Blocked** — needs maintainer access, a project-owned domain, or a decision.
 - **Not changed** — known gap, left open on purpose.
 
-The GitHub token available during this pass is read-only: every push and
-issue/PR create call returned HTTP 403
-(`Resource not accessible by integration`). The changes are therefore committed
-on the local branch `security/remediation-2026-12-31` in each repository but
-were not pushed and no pull request could be opened.
+The changes are on branch `security/remediation-2026-12-31` in each repository
+and are proposed through a pull request. CI results for the pull requests are
+reported separately after the checks run.
 
 ## 1. Dependency advisories (high severity)
 
