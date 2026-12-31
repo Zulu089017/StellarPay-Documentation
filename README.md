@@ -37,34 +37,35 @@ consumes and how they communicate.
 
 ## Guides
 
-| Document                                           | Contents                                            |
-| -------------------------------------------------- | --------------------------------------------------- |
-| [`architecture.md`](architecture.md)               | Component-by-component design                       |
-| [`contracts.md`](contracts.md)                     | Contract-by-contract interface summary              |
-| [`invariants.md`](invariants.md)                   | The invariant catalogue an audit checks             |
-| [`api.md`](api.md)                                 | REST + WebSocket API reference                      |
-| [`sdk.md`](sdk.md)                                 | SDK reference                                       |
-| [`deployment.md`](deployment.md)                   | Deployment runbook                                  |
-| [`e2e-testnet-flow.md`](e2e-testnet-flow.md)       | Manual testnet walkthrough                          |
-| [`release-checklist.md`](release-checklist.md)     | Deployment, bridge, hosting, audit and CI gates     |
-| [`security.md`](security.md)                       | Threat model and open gaps                          |
-| [`risk.md`](risk.md)                               | Oracle bounds, bad debt, circuit breakers           |
-| [`rate-model.md`](rate-model.md)                   | Interest-rate curve                                 |
-| [`governance.md`](governance.md)                   | Governance design                                   |
-| [`monitoring.md`](monitoring.md)                   | Metrics and alerts                                  |
-| [`disaster-recovery.md`](disaster-recovery.md)     | Key compromise / recovery runbook                   |
-| [`audit-checklist.md`](audit-checklist.md)         | Pre-audit checklist                                 |
-| [`stellar-integration.md`](stellar-integration.md) | SEP support, wallets, `stellar.toml`                |
-| [`feature-evidence.md`](feature-evidence.md)       | Feature → implementation → test → status            |
-| [`verification-status.md`](verification-status.md) | What was executed in the last verification pass     |
-| [`DEPLOYMENTS.md`](DEPLOYMENTS.md)                 | Testnet addresses, WASM hashes, verification status |
-| [`SECURITY.md`](SECURITY.md)                       | Disclosure policy and audit plan                    |
-| [`polyrepo.md`](polyrepo.md)                       | How the polyrepo is split and versioned             |
-| [`backlog/`](backlog/README.md)                    | Contributor backlog                                 |
-| [`FAQ.md`](FAQ.md)                                 | Common questions                                    |
-| [`DEMO.md`](DEMO.md)                               | Demo walkthrough                                    |
-| [`ROADMAP.md`](ROADMAP.md)                         | Roadmap                                             |
-| [`CHANGELOG.md`](CHANGELOG.md)                     | Release history                                     |
+| Document                                                                   | Contents                                            |
+| -------------------------------------------------------------------------- | --------------------------------------------------- |
+| [`architecture.md`](architecture.md)                                       | Component-by-component design                       |
+| [`contracts.md`](contracts.md)                                             | Contract-by-contract interface summary              |
+| [`invariants.md`](invariants.md)                                           | The invariant catalogue an audit checks             |
+| [`api.md`](api.md)                                                         | REST + WebSocket API reference                      |
+| [`sdk.md`](sdk.md)                                                         | SDK reference                                       |
+| [`deployment.md`](deployment.md)                                           | Deployment runbook                                  |
+| [`e2e-testnet-flow.md`](e2e-testnet-flow.md)                               | Manual testnet walkthrough                          |
+| [`release-checklist.md`](release-checklist.md)                             | Deployment, bridge, hosting, audit and CI gates     |
+| [`security.md`](security.md)                                               | Threat model and open gaps                          |
+| [`risk.md`](risk.md)                                                       | Oracle bounds, bad debt, circuit breakers           |
+| [`rate-model.md`](rate-model.md)                                           | Interest-rate curve                                 |
+| [`governance.md`](governance.md)                                           | Governance design                                   |
+| [`monitoring.md`](monitoring.md)                                           | Metrics and alerts                                  |
+| [`disaster-recovery.md`](disaster-recovery.md)                             | Key compromise / recovery runbook                   |
+| [`audit-checklist.md`](audit-checklist.md)                                 | Pre-audit checklist                                 |
+| [`stellar-integration.md`](stellar-integration.md)                         | SEP support, wallets, `stellar.toml`                |
+| [`feature-evidence.md`](feature-evidence.md)                               | Feature → implementation → test → status            |
+| [`verification-status.md`](verification-status.md)                         | What was executed in the last verification pass     |
+| [`security-remediation-2026-12-31.md`](security-remediation-2026-12-31.md) | Security and CI changes made on 2026-12-31          |
+| [`DEPLOYMENTS.md`](DEPLOYMENTS.md)                                         | Testnet addresses, WASM hashes, verification status |
+| [`SECURITY.md`](SECURITY.md)                                               | Disclosure policy and audit plan                    |
+| [`polyrepo.md`](polyrepo.md)                                               | How the polyrepo is split and versioned             |
+| [`backlog/`](backlog/README.md)                                            | Contributor backlog                                 |
+| [`FAQ.md`](FAQ.md)                                                         | Common questions                                    |
+| [`DEMO.md`](DEMO.md)                                                       | Demo walkthrough                                    |
+| [`ROADMAP.md`](ROADMAP.md)                                                 | Roadmap                                             |
+| [`CHANGELOG.md`](CHANGELOG.md)                                             | Release history                                     |
 
 Note on paths: this repository holds documentation only. A path like
 `packages/sdk/...` or `contracts/...` refers to the repository named in
@@ -94,9 +95,18 @@ in CI; a `npm audit --audit-level=high` gate was added on 2026-12-13.
 - Report vulnerabilities through [`SECURITY.md`](SECURITY.md), not public
   issues. Community participation follows
   [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
-- Branch protection, secret scanning, push protection and private vulnerability
-  reporting are repository settings that have not been changed yet;
-  [`release-checklist.md`](release-checklist.md) Gate 5 lists the steps.
+- Branch protection on `main` (1 approving review, required CI/CodeQL checks,
+  admins enforced, no force push or deletion), secret scanning, push protection,
+  Dependabot alerts and read-only default workflow permissions are enabled and
+  verified for all seven repositories. `CODEOWNERS` assigns review to
+  `@ZuLu0890` and workflow actions are pinned to commit SHAs.
+- See [`security-remediation-2026-12-31.md`](security-remediation-2026-12-31.md)
+  for the full change list, checks and blocked items. The blocked items are the
+  hosted deployment
+  ([issue #82](https://github.com/Zulu089017/DeFi-Lending-StellarPay/issues/82)),
+  the contract redeploy
+  ([issue #14](https://github.com/Zulu089017/StellarPay-Contracts/issues/14))
+  and the external audit.
 
 ## Contributing
 

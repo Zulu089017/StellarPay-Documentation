@@ -1,0 +1,7 @@
+# CODEOWNERS — default reviewers for StellarPay Documentation
+*                               @ZuLu0890
+/security.md                    @ZuLu0890
+/invariants.md                  @ZuLu0890
+/audit-checklist.md             @ZuLu0890
+/SECURITY.md                    @ZuLu0890
+/.github/                       @ZuLu0890
